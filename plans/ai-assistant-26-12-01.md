@@ -85,7 +85,7 @@ tiny escaping renderer (no raw HTML from the model).
 ### 1. Server & providers
 - [x] Node server replacing `serve.py` (static, no-cache, localhost only, `.env` config)
 - [x] Provider interface + registry, OpenAI-compatible base, Hetzner preset, mock provider
-- [ ] Assistant API: providers/status endpoint, streaming chat endpoint (SSE, abort, 429 handling)
+- [x] Assistant API: providers/status endpoint, streaming chat endpoint (SSE, abort, 429 handling)
 - [ ] Live check against Hetzner: streaming, tool calling, thinking output (decides tool vs. fallback mode)
 
 ### 2. Music grounding

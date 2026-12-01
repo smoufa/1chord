@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serveStatic } from './static.js';
+import { createAssistantApi } from './assistant.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -31,7 +32,7 @@ export function createApp({ api } = {}) {
 }
 
 export async function start({ port = Number(process.env.PORT) || 5173, host = process.env.HOST || '127.0.0.1' } = {}) {
-  const server = createServer(createApp());
+  const server = createServer(createApp({ api: createAssistantApi(process.env) }));
   await new Promise((resolve) => server.listen(port, host, resolve));
   console.log(`1Chord running on http://localhost:${port}`);
   return server;
