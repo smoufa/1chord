@@ -158,3 +158,10 @@ test('registry: Hetzner is always listed; configured providers become the defaul
   assert.equal(defaultProviderId(ps, { ASSISTANT_PROVIDER: 'nope' }), 'hetzner');
   assert.ok(createProviders({ ASSISTANT_ENABLE_MOCK: '1' }).has('mock'));
 });
+
+test('an unresolved 1Password reference is not used as a key', () => {
+  const hz = createProviders({ HETZNER_API_KEY: 'op://Private/Hetzner/credential' }).get('hetzner');
+  assert.equal(hz.configured, false);
+  assert.equal(hz.apiKey, '');
+  assert.match(hz.setupHint, /npm run start:1password/);
+});

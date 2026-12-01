@@ -34,6 +34,20 @@ Restart `npm start`. To test a provider against the real API:
 npm run check-provider
 ```
 
+**With 1Password:** put a secret reference instead of the key in `.env` (in 1Password: open the item → field menu → *Copy Secret Reference*):
+
+```
+HETZNER_API_KEY=op://Private/Hetzner Inference/credential
+```
+
+Then start through the [1Password CLI](https://developer.1password.com/docs/cli/), which fills in the key at launch, so it's never stored in a file:
+
+```bash
+npm run start:1password
+```
+
+`npm run check-provider:1password` does the same for the provider check.
+
 ### Providers
 
 | Provider | `.env` settings | Notes |

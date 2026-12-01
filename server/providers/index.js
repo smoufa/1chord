@@ -42,7 +42,13 @@ export function createProviders(env = process.env, opts = {}) {
   const providers = new Map();
   for (const [id, make] of Object.entries(FACTORIES)) {
     const p = make(env, opts[id]);
-    if (p) providers.set(id, p);
+    if (!p) continue;
+    // A 1Password reference (op://…) that wasn't resolved means the app wasn't started via `op run`.
+    if (typeof p.apiKey === 'string' && p.apiKey.startsWith('op://')) {
+      p.apiKey = '';
+      p.setupHint = 'The API key in .env is a 1Password reference. Start the app with `npm run start:1password` so 1Password fills it in.';
+    }
+    providers.set(id, p);
   }
   return providers;
 }
