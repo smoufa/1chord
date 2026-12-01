@@ -93,10 +93,10 @@ tiny escaping renderer (no raw HTML from the model).
 - [x] System prompt with app context; prompt-only fallback with `[[chord]]` tags
 
 ### 3. UI
-- [ ] Assistant panel: streaming Markdown, stop, retry, clear, saved history, `H` shortcut, mobile sheet
-- [ ] Context awareness: context line, suggested questions per view, "Ask about this chord/progression" buttons
-- [ ] Rich answers: chord chips (open + play), inline chord diagrams from tool results
-- [ ] Provider/model picker, connection status, setup hint
+- [x] Assistant panel: streaming Markdown, stop, retry, clear, saved history, `H` shortcut, mobile sheet
+- [x] Context awareness: context line, suggested questions per view, "Ask about this chord/progression" buttons
+- [x] Rich answers: chord chips (open + play), inline chord diagrams from tool results
+- [x] Provider/model picker, connection status, setup hint
 
 ### 4. Quality
 - [ ] Tests: providers against a fake OpenAI-compatible server (stream, tools, errors, 429), tools, markdown escaping, routes

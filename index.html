@@ -41,7 +41,10 @@
                 <div class="type-name" id="type-name"></div>
                 <div class="symbol" id="symbol"></div>
               </div>
-              <button id="star" class="star" type="button" title="Save this voicing (F)" aria-pressed="false">☆</button>
+              <div class="head-actions">
+                <button id="ask-chord" class="ask-btn" type="button" title="Ask the assistant about this chord (H)">✦ Ask</button>
+                <button id="star" class="star" type="button" title="Save this voicing (F)" aria-pressed="false">☆</button>
+              </div>
             </div>
             <svg id="neck" class="neck"></svg>
             <div class="board-foot">
@@ -91,6 +94,7 @@
           <div class="actions">
             <button id="prog-play" class="primary" type="button">▶ Play</button>
             <label class="check"><input id="prog-loop" type="checkbox" /> Loop</label>
+            <button id="ask-prog" class="ask-btn" type="button" title="Ask the assistant about this progression (H)">✦ Ask about it</button>
           </div>
           <div id="prog-chords" class="prog-chords"></div>
         </div>

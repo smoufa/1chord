@@ -1,0 +1,548 @@
+// Assistant panel: chat UI that streams answers from /api/assistant/chat and links them back into the app.
+
+import { renderMarkdown, prettyChord } from './markdown.js';
+import { parseChord } from './chords.js';
+import { INTERVALS, getType, mod, parseNote } from './theory.js';
+import { INSTRUMENTS } from './voicings.js';
+import { renderBox } from './fretboard.js';
+
+const HISTORY_KEY = '1chord:assistant:history';
+const SETTINGS_KEY = '1chord:assistant:settings';
+const MAX_HISTORY = 40;
+
+const TOOL_LABELS = {
+  chord_info: (a) => `Looked up the notes of ${a.chord ?? 'a chord'}`,
+  find_voicings: (a) => `Found shapes for ${a.chord ?? 'a chord'}${a.instrument ? ` on ${a.instrument}` : ''}`,
+  key_chords: (a) => `Listed the chords in ${a.key ?? ''} ${a.quality ?? ''}`,
+  build_progression: (a) => `Built a progression in ${a.key ?? ''} ${a.quality ?? ''}`,
+};
+
+/**
+ * @param {object} app
+ * @param {() => object} app.getContext          snapshot of what the user sees
+ * @param {(symbol: string) => void} app.openChord
+ * @param {(instId: string, symbol: string, frets: Array) => void} app.openVoicing
+ * @param {(instId: string, frets: Array) => void} app.playVoicing
+ */
+export function createAssistant(app) {
+  const el = buildDom();
+  document.body.append(el.panel, el.fab);
+
+  let messages = load(HISTORY_KEY, []).filter((m) => m && (m.role === 'user' || m.role === 'assistant'));
+  let settings = load(SETTINGS_KEY, {});
+  let providers = null; // from the server
+  let busy = null; // { controller, reply }
+  let lastQuestion = '';
+
+  // ------------------------------------------------------------ providers & settings
+
+  async function loadProviders() {
+    try {
+      const res = await fetch('/api/assistant/providers');
+      if (!res.ok) throw new Error();
+      providers = await res.json();
+    } catch {
+      providers = { error: 'The assistant API is not reachable. Start the app with `npm start`.' };
+    }
+    renderSettings();
+    renderAll();
+  }
+
+  function currentProvider() {
+    if (!providers?.providers) return null;
+    const list = providers.providers;
+    return list.find((p) => p.id === settings.provider && p.configured) || list.find((p) => p.id === providers.defaultProvider) || list[0];
+  }
+
+  async function renderSettings() {
+    const p = currentProvider();
+    const { providerSel, modelSel } = el;
+    providerSel.replaceChildren(
+      ...(providers?.providers || []).map((x) => new Option(x.name + (x.configured ? '' : ' (not set up)'), x.id, false, x.id === p?.id)),
+    );
+    modelSel.replaceChildren(new Option(settings.model || p?.defaultModel || '—', settings.model || p?.defaultModel || ''));
+    if (!p?.configured) return;
+    try {
+      const res = await fetch(`/api/assistant/models?provider=${encodeURIComponent(p.id)}`);
+      const { models = [] } = await res.json();
+      const chosen = models.includes(settings.model) ? settings.model : models.includes(p.defaultModel) ? p.defaultModel : models[0];
+      modelSel.replaceChildren(...models.map((m) => new Option(m, m, false, m === chosen)));
+    } catch {
+      /* keep the default model */
+    }
+  }
+
+  el.providerSel.addEventListener('change', () => {
+    settings = { provider: el.providerSel.value };
+    save(SETTINGS_KEY, settings);
+    renderSettings();
+    renderAll();
+  });
+  el.modelSel.addEventListener('change', () => {
+    settings = { ...settings, provider: currentProvider()?.id, model: el.modelSel.value };
+    save(SETTINGS_KEY, settings);
+    renderFoot();
+  });
+
+  // ------------------------------------------------------------ sending
+
+  async function ask(text) {
+    text = text.trim();
+    if (!text || busy) return;
+    const p = currentProvider();
+    if (!p?.configured) return renderAll();
+    lastQuestion = text;
+    messages.push({ role: 'user', content: text });
+    const reply = { role: 'assistant', content: '', reasoning: '', tools: [], attachments: [], pending: true };
+    messages.push(reply);
+    busy = { controller: new AbortController(), reply };
+    el.input.value = '';
+    autosize();
+    renderAll();
+
+    const history = messages
+      .slice(0, -1)
+      .filter((m) => m.content && !m.error)
+      .map((m) => ({ role: m.role, content: apiContent(m) }));
+    try {
+      const res = await fetch('/api/assistant/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider: p.id, model: settings.model || undefined, messages: history, context: app.getContext() }),
+        signal: busy.controller.signal,
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw Object.assign(new Error(data.error || `HTTP ${res.status}`), { setupHint: data.setupHint });
+      }
+      for await (const { event, data } of readSse(res.body)) {
+        if (event === 'text') reply.content += data.text;
+        else if (event === 'reasoning') reply.reasoning += data.text;
+        else if (event === 'tool') {
+          reply.tools.push({ name: data.name, args: data.args, ok: data.ok });
+          if (data.ui) reply.attachments.push(data.ui);
+        } else if (event === 'status') reply.status = data.waiting ? `Waiting ${data.waiting} s for the rate limit…` : '';
+        else if (event === 'error') reply.error = data;
+        scheduleReplyRender(reply);
+      }
+    } catch (err) {
+      if (err.name !== 'AbortError') reply.error = { code: 'client', message: err.message, setupHint: err.setupHint };
+      else reply.stopped = true;
+    } finally {
+      reply.pending = false;
+      reply.status = '';
+      if (!reply.content && !reply.error && !reply.stopped) reply.error = { code: 'empty', message: 'No answer came back. Try again.' };
+      busy = null;
+      persist();
+      renderAll();
+      if (!isNarrow()) el.input.focus();
+    }
+  }
+
+  /** Text sent to the model for earlier answers: include the shapes that were shown, for follow-ups. */
+  function apiContent(m) {
+    if (m.role !== 'assistant' || !m.attachments?.length) return m.content;
+    const shown = m.attachments
+      .flatMap((a) => a.chords.map((c) => `${c.chord} ${c.frets.map((f) => (f === null ? 'x' : f)).join('-')}`))
+      .join(', ');
+    return `${m.content}\n\n[Diagrams shown to the user (${m.attachments[0].instrument}): ${shown}]`;
+  }
+
+  function stop() {
+    busy?.controller.abort();
+  }
+
+  // ------------------------------------------------------------ rendering
+
+  let rafPending = null;
+  function scheduleReplyRender(reply) {
+    if (rafPending) return;
+    rafPending = requestAnimationFrame(() => {
+      rafPending = null;
+      const node = el.log.querySelector('.as-msg.pending');
+      if (node) node.replaceWith(messageNode(reply));
+      else renderLog();
+      stickToBottom();
+    });
+  }
+
+  function renderAll() {
+    renderContext();
+    renderLog();
+    renderSuggestions();
+    renderFoot();
+    const ready = currentProvider()?.configured;
+    el.input.disabled = !ready;
+    el.send.textContent = busy ? '■' : '↑';
+    el.send.title = busy ? 'Stop' : 'Send (Enter)';
+    el.send.classList.toggle('stop', !!busy);
+    el.send.disabled = !ready && !busy;
+    el.clear.disabled = !messages.length || !!busy;
+  }
+
+  function renderContext() {
+    const ctx = app.getContext();
+    const inst = INSTRUMENTS[ctx.instrument]?.name || '';
+    let about = 'General question';
+    if (ctx.view === 'progressions' && ctx.progression) about = `${ctx.progression.name} in ${ctx.progression.key}`;
+    else if (ctx.chord) about = prettyChord(ctx.chord) + (ctx.voicing ? ` · voicing ${ctx.voicing.index} of ${ctx.voicing.count}` : '');
+    el.context.innerHTML = '<span>About</span> <b></b> <span class="as-ctx-inst"></span>';
+    el.context.querySelector('b').textContent = about;
+    el.context.querySelector('.as-ctx-inst').textContent = `· ${inst}`;
+  }
+
+  function renderLog() {
+    el.log.replaceChildren();
+    if (providers?.error) {
+      el.log.append(note('warn', providers.error));
+      return;
+    }
+    const p = currentProvider();
+    if (providers && p && !p.configured) {
+      el.log.append(note('warn', `**${p.name} is not set up yet.** ${p.setupHint}`));
+    }
+    if (!messages.length) {
+      el.log.append(note('intro', 'Ask me about chords, harmony, theory or playing technique. I know what you have selected in the app, and I look shapes up in the app’s chord engine instead of guessing. Chord names in my answers are buttons: click to see and hear them.'));
+    }
+    for (const m of messages) el.log.append(messageNode(m));
+    stickToBottom(true);
+  }
+
+  function messageNode(m) {
+    const node = document.createElement('div');
+    node.className = `as-msg from-${m.role}${m.pending ? ' pending' : ''}`;
+    if (m.role === 'user') {
+      node.textContent = m.content;
+      return node;
+    }
+    if (m.tools?.length) {
+      const tools = document.createElement('div');
+      tools.className = 'as-tools';
+      for (const t of m.tools) {
+        const pill = document.createElement('span');
+        pill.className = 'as-tool' + (t.ok ? '' : ' failed');
+        pill.textContent = (TOOL_LABELS[t.name] || (() => t.name))(t.args || {});
+        tools.append(pill);
+      }
+      node.append(tools);
+    }
+    if (m.reasoning) {
+      const d = document.createElement('details');
+      d.className = 'as-reasoning';
+      d.innerHTML = `<summary>${m.pending && !m.content ? 'Thinking…' : 'Thought process'}</summary><div></div>`;
+      d.querySelector('div').textContent = m.reasoning;
+      node.append(d);
+    }
+    if (m.content) {
+      const body = document.createElement('div');
+      body.className = 'as-body';
+      body.innerHTML = renderMarkdown(m.content);
+      node.append(body);
+    } else if (m.pending && !m.reasoning) {
+      node.append(Object.assign(document.createElement('div'), { className: 'as-typing', innerHTML: '<i></i><i></i><i></i>' }));
+    }
+    for (const a of m.attachments || []) node.append(diagramsNode(a));
+    if (m.status) node.append(Object.assign(document.createElement('div'), { className: 'as-status', textContent: m.status }));
+    if (m.stopped) node.append(Object.assign(document.createElement('div'), { className: 'as-status', textContent: 'Stopped.' }));
+    if (m.error) node.append(errorNode(m.error));
+    return node;
+  }
+
+  function diagramsNode(a) {
+    const row = document.createElement('div');
+    row.className = 'as-diagrams';
+    const I = INSTRUMENTS[a.instrument] || INSTRUMENTS.guitar;
+    for (const c of a.chords) {
+      const parsed = parseChord(c.chord);
+      if (!parsed) continue;
+      const type = getType(parsed.quality, parsed.typeId);
+      const card = document.createElement('div');
+      card.className = 'as-diagram';
+      card.innerHTML = `${c.roman ? '<div class="roman"></div>' : ''}<div class="as-dsym"></div><svg class="box"></svg><div class="as-dlabel"></div>
+        <div class="as-dactions"><button type="button" class="as-dplay" title="Play">▶</button><button type="button" class="as-dopen">Open</button></div>`;
+      if (c.roman) card.querySelector('.roman').textContent = c.roman;
+      card.querySelector('.as-dsym').textContent = prettyChord(c.chord);
+      card.querySelector('.as-dlabel').textContent = c.label;
+      renderBox(card.querySelector('svg'), I, { frets: c.frets, tones: toneList(I, parsed, type, c.frets), barre: null }, type);
+      card.querySelector('.as-dplay').addEventListener('click', () => app.playVoicing(I.id, c.frets));
+      card.querySelector('.as-dopen').addEventListener('click', () => app.openVoicing(I.id, c.chord, c.frets));
+      row.append(card);
+    }
+    if (a.kind === 'progression' && a.chords.length > 1) {
+      const all = document.createElement('button');
+      all.type = 'button';
+      all.className = 'as-play-all';
+      all.textContent = '▶ Play all';
+      all.addEventListener('click', () => a.chords.forEach((c, i) => setTimeout(() => app.playVoicing(I.id, c.frets), i * 1400)));
+      row.append(all);
+    }
+    return row;
+  }
+
+  function errorNode(err) {
+    const box = document.createElement('div');
+    box.className = 'as-error';
+    let text = err.message || 'Something went wrong.';
+    if (err.code === 'rate_limited') text = `The provider's rate limit was reached. Try again${err.retryAfter ? ` in about ${err.retryAfter} s` : ' in a minute'}.`;
+    if (err.code === 'auth') text = `${err.message} Check the API key in .env.`;
+    box.innerHTML = renderMarkdown(text + (err.setupHint ? `\n\n${err.setupHint}` : ''));
+    if (lastQuestion && messages[messages.length - 1]?.error === err) {
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'as-retry';
+      retry.textContent = 'Try again';
+      retry.addEventListener('click', () => {
+        messages.splice(-2, 2);
+        ask(lastQuestion);
+      });
+      box.append(retry);
+    }
+    return box;
+  }
+
+  function note(kind, md) {
+    const n = document.createElement('div');
+    n.className = `as-note ${kind}`;
+    n.innerHTML = renderMarkdown(md);
+    return n;
+  }
+
+  function renderSuggestions() {
+    const items = suggestions(app.getContext(), messages.length > 0);
+    el.suggestions.replaceChildren(
+      ...items.map((q) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'as-suggestion';
+        b.textContent = q;
+        b.addEventListener('click', () => ask(q));
+        return b;
+      }),
+    );
+    el.suggestions.hidden = !currentProvider()?.configured || !!busy;
+  }
+
+  function renderFoot() {
+    const p = currentProvider();
+    el.foot.textContent = p?.configured ? `${p.name} · ${settings.model || p.defaultModel} · answers can be wrong` : '';
+  }
+
+  function stickToBottom(force) {
+    const nearBottom = el.log.scrollHeight - el.log.scrollTop - el.log.clientHeight < 120;
+    if (force || nearBottom) el.log.scrollTop = el.log.scrollHeight;
+  }
+
+  function persist() {
+    messages = messages.slice(-MAX_HISTORY);
+    save(
+      HISTORY_KEY,
+      messages.map(({ pending, status, ...m }) => m),
+    );
+  }
+
+  // ------------------------------------------------------------ open / close
+
+  function open() {
+    el.panel.hidden = false;
+    document.body.classList.add('assistant-open');
+    el.fab.setAttribute('aria-expanded', 'true');
+    if (!providers) loadProviders();
+    renderAll();
+    if (!isNarrow()) el.input.focus();
+  }
+
+  function close() {
+    el.panel.hidden = true;
+    document.body.classList.remove('assistant-open');
+    el.fab.setAttribute('aria-expanded', 'false');
+    el.fab.focus();
+  }
+
+  const isOpen = () => !el.panel.hidden;
+
+  // ------------------------------------------------------------ events
+
+  el.fab.addEventListener('click', () => (isOpen() ? close() : open()));
+  el.closeBtn.addEventListener('click', close);
+  el.settingsBtn.addEventListener('click', () => {
+    el.settings.hidden = !el.settings.hidden;
+    el.settingsBtn.setAttribute('aria-expanded', String(!el.settings.hidden));
+  });
+  el.clear.addEventListener('click', () => {
+    messages = [];
+    persist();
+    renderAll();
+  });
+  el.form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    busy ? stop() : ask(el.input.value);
+  });
+  el.input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      busy ? null : ask(el.input.value);
+    }
+  });
+  el.input.addEventListener('input', autosize);
+  el.panel.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      busy ? stop() : close();
+    }
+  });
+  el.log.addEventListener('click', (e) => {
+    const chip = e.target.closest('.chord-chip');
+    if (chip) app.openChord(chip.dataset.chord);
+  });
+
+  function autosize() {
+    el.input.style.height = 'auto';
+    el.input.style.height = Math.min(el.input.scrollHeight, 160) + 'px';
+  }
+
+  return {
+    open,
+    close,
+    toggle: () => (isOpen() ? close() : open()),
+    isOpen,
+    /** Call when the app's selection changes. */
+    refresh() {
+      if (isOpen()) {
+        renderContext();
+        if (!busy) renderSuggestions();
+      }
+    },
+    ask: (q) => {
+      open();
+      ask(q);
+    },
+  };
+}
+
+// ------------------------------------------------------------ helpers
+
+/** Interval of each played string, for diagram colours. */
+function toneList(inst, parsed, type, frets) {
+  const rootPc = parseNote(parsed.root).pc;
+  const byPc = new Map(type.tones.map((t) => [mod(rootPc + INTERVALS[t].semi, 12), t]));
+  return frets.map((f, i) => (f === null ? null : byPc.get(mod(inst.tuning[i] + f, 12)) ?? null));
+}
+
+/** Questions that fit what the user is looking at. */
+export function suggestions(ctx, hasHistory) {
+  const chord = ctx.chord ? prettyChord(ctx.chord) : null;
+  if (ctx.view === 'progressions' && ctx.progression) {
+    return [
+      'Why does this progression work?',
+      'Which scale can I improvise with over it?',
+      'Make it sound more interesting',
+      'Give me a strumming tip for this rhythm',
+    ];
+  }
+  if (chord) {
+    const list = [
+      `Why does ${chord} sound the way it does?`,
+      `Which chords go well with ${chord}?`,
+      'How do I play this voicing cleanly?',
+      `Show me easier ways to play ${chord}`,
+    ];
+    return hasHistory ? list.slice(1, 3) : list;
+  }
+  return ['Explain the circle of fifths simply', 'What should I practise today?', 'How do I make chords sound richer?'];
+}
+
+/** Read Server-Sent Events from a fetch body. */
+async function* readSse(body) {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let i;
+    while ((i = buffer.indexOf('\n\n')) >= 0) {
+      const block = buffer.slice(0, i);
+      buffer = buffer.slice(i + 2);
+      const event = /^event: (.*)$/m.exec(block)?.[1] || 'message';
+      const data = /^data: (.*)$/m.exec(block)?.[1];
+      if (data) {
+        try {
+          yield { event, data: JSON.parse(data) };
+        } catch {
+          /* ignore malformed event */
+        }
+      }
+    }
+  }
+}
+
+function buildDom() {
+  const panel = document.createElement('aside');
+  panel.id = 'assistant';
+  panel.className = 'assistant';
+  panel.hidden = true;
+  panel.setAttribute('aria-label', 'Music assistant');
+  panel.innerHTML = `
+    <header class="as-head">
+      <div class="as-title"><span class="as-spark">✦</span> Assistant</div>
+      <div class="as-head-actions">
+        <button type="button" class="as-icon as-settings-btn" title="Provider and model" aria-label="Provider and model" aria-expanded="false">⚙</button>
+        <button type="button" class="as-icon as-clear" title="New conversation" aria-label="New conversation">⟲</button>
+        <button type="button" class="as-icon as-close" title="Close (Esc)" aria-label="Close assistant">×</button>
+      </div>
+    </header>
+    <div class="as-settings" hidden>
+      <label>Provider <select class="as-provider"></select></label>
+      <label>Model <select class="as-model"></select></label>
+    </div>
+    <div class="as-context"></div>
+    <div class="as-log" role="log" aria-live="polite"></div>
+    <div class="as-suggestions"></div>
+    <form class="as-form">
+      <textarea rows="1" placeholder="Ask about chords, theory or technique…" aria-label="Your question"></textarea>
+      <button type="submit" class="as-send" aria-label="Send">↑</button>
+    </form>
+    <div class="as-foot"></div>`;
+  const fab = document.createElement('button');
+  fab.type = 'button';
+  fab.className = 'assistant-fab';
+  fab.setAttribute('aria-controls', 'assistant');
+  fab.setAttribute('aria-expanded', 'false');
+  fab.innerHTML = '<span class="as-spark">✦</span> Ask <kbd>H</kbd>';
+  const q = (s) => panel.querySelector(s);
+  return {
+    panel,
+    fab,
+    log: q('.as-log'),
+    context: q('.as-context'),
+    suggestions: q('.as-suggestions'),
+    form: q('.as-form'),
+    input: q('textarea'),
+    send: q('.as-send'),
+    foot: q('.as-foot'),
+    settings: q('.as-settings'),
+    settingsBtn: q('.as-settings-btn'),
+    providerSel: q('.as-provider'),
+    modelSel: q('.as-model'),
+    clear: q('.as-clear'),
+    closeBtn: q('.as-close'),
+  };
+}
+
+const isNarrow = () => window.matchMedia('(max-width: 600px)').matches;
+
+function load(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+function save(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* storage full or blocked: history just isn't kept */
+  }
+}
