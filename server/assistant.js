@@ -72,7 +72,7 @@ export function createAssistantApi(env = process.env, { providers = createProvid
       try {
         await run({
           provider,
-          model: body.model || provider.defaultModel,
+          model: (await provider.resolveModel?.(body.model)) || body.model || provider.defaultModel,
           messages: body.messages.slice(-MAX_MESSAGES),
           context: body.context || null,
           limiter: limiters.get(provider.id),

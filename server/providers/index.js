@@ -12,8 +12,10 @@ const FACTORIES = {
       name: 'Hetzner Inference',
       baseUrl: env.HETZNER_BASE_URL || 'https://inference.hetzner.com/v1',
       apiKey: env.HETZNER_API_KEY || '',
-      defaultModel: env.HETZNER_MODEL || 'Qwen/Qwen3.6-35B-A3B-FP8',
-      models: ['Qwen/Qwen3.6-35B-A3B-FP8', 'Qwen3.8-27B'],
+      // The live /models list is authoritative (it changes during the experimental phase);
+      // these are only used when it can't be fetched.
+      defaultModel: env.HETZNER_MODEL || 'z-ai/glm-5.3-flash',
+      models: ['z-ai/glm-5.3-flash', 'z-ai/glm-5.3'],
       setupHint: 'Add HETZNER_API_KEY=… to the .env file next to package.json, then restart `npm start`.',
       ...opts,
     }),

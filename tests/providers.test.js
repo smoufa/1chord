@@ -114,7 +114,7 @@ test('turns HTTP errors into ProviderError with useful codes', async () => {
     const run = () => collect(p.chat({ model: 'm', messages: [] }));
     await assert.rejects(run, (e) => e instanceof ProviderError && e.code === 'rate_limited' && e.retryAfter === 17);
     mode = 401;
-    await assert.rejects(run, (e) => e.code === 'auth' && e.status === 401);
+    await assert.rejects(run, (e) => e.code === 'auth' && e.status === 401 && /bad key/.test(e.message));
     mode = 400;
     await assert.rejects(run, (e) => e.status === 400 && /model not found/.test(e.message));
   } finally {
@@ -134,6 +134,20 @@ test('lists models from /models, falls back to the built-in list when unreachabl
   }
   const offline = new OpenAICompatibleProvider({ id: 't', name: 'Test', baseUrl: 'http://127.0.0.1:9/v1', apiKey: 'k', models: ['x'] });
   assert.deepEqual(await offline.listModels(), ['x']);
+});
+
+test('hides non-chat models and falls back when the default model is gone', async () => {
+  const api = await fakeApi(() => ({ json: { data: [{ id: 'BAAI/bge-m3' }, { id: 'z-ai/glm-5.3-flash' }, { id: 'text-embedding-3-small' }, { id: 'zai-org/GLM-5.3' }] } }));
+  try {
+    const p = new OpenAICompatibleProvider({ id: 't', name: 'Test', baseUrl: api.url, apiKey: 'k', defaultModel: 'Qwen/gone' });
+    assert.deepEqual(await p.listModels(), ['z-ai/glm-5.3-flash', 'zai-org/GLM-5.3']);
+    assert.equal(await p.resolveModel(), 'z-ai/glm-5.3-flash');
+    assert.equal(await p.resolveModel('picked'), 'picked');
+    const q = new OpenAICompatibleProvider({ id: 't', name: 'Test', baseUrl: api.url, apiKey: 'k', defaultModel: 'zai-org/GLM-5.3' });
+    assert.equal(await q.resolveModel(), 'zai-org/GLM-5.3');
+  } finally {
+    api.close();
+  }
 });
 
 test('ThinkSplitter passes through text without tags unchanged', () => {

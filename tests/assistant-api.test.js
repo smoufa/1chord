@@ -42,7 +42,7 @@ test('providers endpoint reports status and setup hints, never the key', async (
     assert.equal(data.defaultProvider, 'hetzner');
     const hz = data.providers.find((p) => p.id === 'hetzner');
     assert.equal(hz.configured, true);
-    assert.equal(hz.defaultModel, 'Qwen/Qwen3.6-35B-A3B-FP8');
+    assert.equal(hz.defaultModel, 'z-ai/glm-5.3-flash');
     const oa = data.providers.find((p) => p.id === 'openai');
     assert.equal(oa.configured, false);
     assert.match(oa.setupHint, /OPENAI_COMPAT_BASE_URL/);

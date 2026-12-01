@@ -11,6 +11,9 @@
 //        { type: 'done', finishReason, usage }
 //   Errors are thrown as ProviderError.
 
+// Embedding, rerank and speech models can't chat: keep them out of the model list.
+const NON_CHAT_MODEL = /(^|[/_-])(bge|embed|embedding|rerank|reranker|whisper|tts)([/_-]|$)/i;
+
 export class ProviderError extends Error {
   constructor(message, { status = 0, code = 'provider_error', retryAfter = null } = {}) {
     super(message);
@@ -73,7 +76,7 @@ export class OpenAICompatibleProvider {
     try {
       const res = await this.request('/models', { method: 'GET' }, signal);
       const data = await res.json();
-      const models = (data.data || []).map((m) => m.id).filter(Boolean);
+      const models = (data.data || []).map((m) => m.id).filter((id) => id && !NON_CHAT_MODEL.test(id));
       if (models.length) {
         this.modelCache = { at: Date.now(), models };
         return models;
@@ -82,6 +85,18 @@ export class OpenAICompatibleProvider {
       if (!this.fallbackModels.length) throw err;
     }
     return this.fallbackModels;
+  }
+
+  /** The model to use: the requested one, else the default if the provider still offers it, else the first offered. */
+  async resolveModel(model) {
+    if (model) return model;
+    try {
+      const list = await this.listModels();
+      if (list.length && !list.includes(this.defaultModel)) return list[0];
+    } catch {
+      /* fall back to the default */
+    }
+    return this.defaultModel;
   }
 
   async *chat({ model, messages, tools, signal, maxTokens = 1500, temperature = 0.4 }) {
@@ -148,7 +163,8 @@ async function errorFromResponse(res, name) {
     return new ProviderError(`${name} rate limit reached.`, { status: 429, code: 'rate_limited', retryAfter });
   }
   if (res.status === 401 || res.status === 403) {
-    return new ProviderError(`${name} rejected the API key (${res.status}).`, { status: res.status, code: 'auth' });
+    const detail = message === `${name} returned HTTP ${res.status}` ? '' : ` ${message}`;
+    return new ProviderError(`${name} refused the request (${res.status}).${detail}`, { status: res.status, code: 'auth' });
   }
   return new ProviderError(message, { status: res.status });
 }
