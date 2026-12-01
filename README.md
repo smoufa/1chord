@@ -5,7 +5,7 @@ A personal practice tool for guitar and ukulele. Pick a chord on the circle of f
 ## Run it
 
 ```bash
-npm start            # or: python3 serve.py
+npm start            # or: node server/index.js
 ```
 
 Then open http://localhost:5173. There is no build step and nothing to install.

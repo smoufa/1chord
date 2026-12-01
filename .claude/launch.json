@@ -3,8 +3,11 @@
   "configurations": [
     {
       "name": "chord-enhancer",
-      "runtimeExecutable": "python3",
-      "runtimeArgs": ["serve.py", "5173"],
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file-if-exists=.env",
+        "server/index.js"
+      ],
       "port": 5173
     }
   ]
