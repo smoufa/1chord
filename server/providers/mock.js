@@ -18,7 +18,7 @@ export class MockProvider {
   async *chat({ messages, tools, signal }) {
     const last = messages[messages.length - 1];
     const userText = [...messages].reverse().find((m) => m.role === 'user')?.content || '';
-    const chord = /about: ([^\n]+?) \(/.exec(messages[0]?.content || '')?.[1];
+    const chord = /Selected chord: (\S+) \(/.exec(messages[0]?.content || '')?.[1];
     const toolNames = (tools || []).map((t) => t.function.name);
 
     // First turn: call a tool if the question is about voicings/shapes.
@@ -32,8 +32,9 @@ export class MockProvider {
       return;
     }
 
+    const usedTool = last.role === 'tool';
     const answer = chord
-      ? `**${chord}** in a nutshell:\n\n- Try it next to [[${chord.replace(/add9|maj7|m7|9|6/g, '') || chord}]] to hear the difference.\n- Keep the colour note on top so it rings out.\n\n*(Offline demo answer — configure a provider for real answers.)*`
+      ? `${usedTool ? 'Here are some shapes for' : 'About'} [[${chord}]]:\n\n- Strum it slowly and listen for the **colour note** on top.\n- Compare it with the plain chord to hear what changes.\n\n*Offline demo answer — configure a provider in \`.env\` for real answers.*`
       : 'Hi! Pick a chord and ask me anything about it. *(Offline demo answer.)*';
     for (const word of answer.split(/(?<= )/)) {
       if (signal?.aborted) return;

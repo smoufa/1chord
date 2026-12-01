@@ -89,8 +89,8 @@ tiny escaping renderer (no raw HTML from the model).
 - [ ] Live check against Hetzner: streaming, tool calling, thinking output (decides tool vs. fallback mode)
 
 ### 2. Music grounding
-- [ ] Music tools over the existing engine + tool loop with round limit
-- [ ] System prompt with app context; prompt-only fallback with `[[chord]]` tags
+- [x] Music tools over the existing engine + tool loop with round limit
+- [x] System prompt with app context; prompt-only fallback with `[[chord]]` tags
 
 ### 3. UI
 - [ ] Assistant panel: streaming Markdown, stop, retry, clear, saved history, `H` shortcut, mobile sheet
