@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>1Chord</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div class="inst-switch">
+        <button type="button" class="inst-label" data-inst="guitar">Guitar</button>
+        <button id="switch-inst" type="button" role="switch" aria-checked="false" aria-label="Ukulele" title="Switch instrument (U)"><span class="knob"></span></button>
+        <button type="button" class="inst-label" data-inst="ukulele">Ukulele</button>
+      </div>
+      <h1>1Chord</h1>
+      <p class="tagline">Pick a chord and learn new ways to make it sound more beautiful</p>
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-view="explore" type="button">Explore</button>
+        <button role="tab" data-view="progressions" type="button">Progressions</button>
+        <button role="tab" data-view="favorites" type="button">Favorites <span id="fav-count" class="count"></span></button>
+      </nav>
+    </header>
+
+    <main class="layout">
+      <section class="wheel-col">
+        <svg id="circle" class="wheel"></svg>
+        <p class="wheel-hint" id="wheel-hint"></p>
+      </section>
+
+      <section class="panel">
+        <!-- Explore -->
+        <div id="view-explore" class="view">
+          <div class="board-card">
+            <div class="board-head">
+              <div>
+                <div class="type-name" id="type-name"></div>
+                <div class="symbol" id="symbol"></div>
+              </div>
+              <button id="star" class="star" type="button" title="Save this voicing (F)" aria-pressed="false">☆</button>
+            </div>
+            <svg id="neck" class="neck"></svg>
+            <div class="board-foot">
+              <div class="voicing-nav">
+                <button id="prev-voicing" type="button" title="Previous voicing (,)" aria-label="Previous voicing">‹</button>
+                <button id="next-voicing" type="button" title="Next voicing (.)" aria-label="Next voicing">›</button>
+                <span id="voicing-label"></span>
+              </div>
+              <div class="toggle" id="label-toggle" role="group" aria-label="Dot labels">
+                <button type="button" data-labels="intervals">Intervals</button>
+                <button type="button" data-labels="notes">Notes</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="play-strum" class="primary" type="button">▶ Strum <kbd>Space</kbd></button>
+            <button id="play-arp" type="button">Arpeggio <kbd>A</kbd></button>
+            <button id="play-compare" type="button"></button>
+          </div>
+
+          <div class="chips" id="chips" role="listbox" aria-label="Enhancements"></div>
+
+          <div class="info">
+            <p id="blurb" class="blurb"></p>
+            <ul id="notes" class="notes"></ul>
+            <div class="legend">
+              <span><i class="sw root"></i>Root</span>
+              <span><i class="sw color"></i>Enhancement</span>
+              <span><i class="sw tone"></i>Chord tone</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progressions -->
+        <div id="view-progressions" class="view" hidden>
+          <div class="prog-head">
+            <h2 id="prog-key"></h2>
+            <p class="muted-text">Pick a key on the circle. Voicings are chosen to stay close together on the neck.</p>
+          </div>
+          <div class="prog-controls">
+            <label>Progression <select id="prog-select"></select></label>
+            <label>Style <select id="style-select"></select></label>
+            <label>Rhythm <select id="rhythm-select"></select></label>
+            <label>Tempo <input id="tempo" type="range" min="50" max="140" step="2" /> <span id="tempo-val"></span></label>
+          </div>
+          <div class="actions">
+            <button id="prog-play" class="primary" type="button">▶ Play</button>
+            <label class="check"><input id="prog-loop" type="checkbox" /> Loop</label>
+          </div>
+          <div id="prog-chords" class="prog-chords"></div>
+        </div>
+
+        <!-- Favorites -->
+        <div id="view-favorites" class="view" hidden>
+          <div class="prog-head">
+            <h2>Your saved voicings</h2>
+            <p class="muted-text">Tap ☆ in Explore to keep a voicing here. Saved in this browser.</p>
+          </div>
+          <div id="fav-list" class="fav-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
