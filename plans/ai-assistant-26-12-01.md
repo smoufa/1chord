@@ -99,7 +99,7 @@ tiny escaping renderer (no raw HTML from the model).
 - [x] Provider/model picker, connection status, setup hint
 
 ### 4. Quality
-- [ ] Tests: providers against a fake OpenAI-compatible server (stream, tools, errors, 429), tools, markdown escaping, routes
+- [x] Tests: providers against a fake OpenAI-compatible server (stream, tools, errors, 429), tools, markdown escaping, routes
 - [ ] README (setup, `.env`, adding a provider), browser verification, final live test
 
 ## Risks & open questions
