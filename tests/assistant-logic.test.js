@@ -160,3 +160,28 @@ test('other provider errors propagate', async () => {
   const p = scripted([new ProviderError('boom', { status: 500 })]);
   await assert.rejects(run(p), /boom/);
 });
+
+test('finger suggestions match standard chord charts', async () => {
+  const { fingerNumbers } = await import('../js/voicings.js');
+  const chart = (frets) => fingerNumbers(frets).map((f) => (f === null ? 'x' : f)).join('-');
+  assert.equal(chart([null, 3, 2, 0, 1, 0]), 'x-3-2-0-1-0'); // C
+  assert.equal(chart([1, 3, 3, 2, 1, 1]), '1-3-4-2-1-1'); // F barre
+  assert.equal(chart([3, 2, 0, 0, 0, 3]), '2-1-0-0-0-3'); // G
+  assert.equal(chart([null, 0, 2, 2, 2, 0]), 'x-0-1-2-3-0'); // A
+  assert.equal(chart([null, null, 0, 2, 3, 2]), 'x-x-0-1-3-2'); // D
+  assert.equal(chart([null, null, 4, 3, 2, 4]), 'x-x-3-2-1-4'); // F#add9
+});
+
+test('the prompt says which note each string of the current voicing plays', async () => {
+  const { voicingDetail } = await import('../server/tools.js');
+  const ctx = { instrument: 'guitar', view: 'explore', chord: 'F#add9', chordName: 'Add 9', voicing: { frets: 'x-x-4-3-2-4', where: '2nd fret', index: 1, count: 6 } };
+  assert.match(systemPrompt(ctx), /e string fret 4 = G# \(9, pinky finger\)/);
+  assert.match(systemPrompt(ctx), /B string fret 2 = C# \(5, index finger\)/);
+  assert.equal(voicingDetail('C', 'guitar', 'x-3-2-0-1-9'), null, 'frets that are not the chord are ignored');
+  assert.equal(voicingDetail('C', 'guitar', 'rm -rf'), null);
+});
+
+test('an answer lost to over-long thinking becomes a clear error', async () => {
+  const p = scripted([[{ type: 'reasoning', text: 'hmm…' }, { type: 'done', finishReason: 'length' }]]);
+  await assert.rejects(run(p), (e) => e.code === 'length' && /answer length/.test(e.message));
+});

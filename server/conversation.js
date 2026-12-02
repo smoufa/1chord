@@ -7,6 +7,8 @@ import { runTool, toolDefinitions } from './tools.js';
 
 const MAX_ROUNDS = 4; // provider requests per answer (Hetzner allows 10 per minute)
 const MAX_CALLS_PER_ROUND = 6;
+// Reasoning models think before answering; leave room for both (Hetzner: 100k output tokens/min).
+const MAX_TOKENS = 6000;
 
 /**
  * @param {object} o
@@ -31,8 +33,9 @@ export async function runConversation(o) {
     const tools = useTools && round < maxRounds - 1 ? toolDefinitions() : undefined;
     let text = '';
     let calls = [];
+    let finishReason = null;
     try {
-      for await (const ev of provider.chat({ model, messages: convo, tools, signal })) {
+      for await (const ev of provider.chat({ model, messages: convo, tools, signal, maxTokens: MAX_TOKENS })) {
         if (ev.type === 'text') {
           text += ev.text;
           send('text', { text: ev.text });
@@ -40,6 +43,8 @@ export async function runConversation(o) {
           send('reasoning', { text: ev.text });
         } else if (ev.type === 'tool_calls') {
           calls = ev.calls;
+        } else if (ev.type === 'done') {
+          finishReason = ev.finishReason;
         }
       }
     } catch (err) {
@@ -51,7 +56,12 @@ export async function runConversation(o) {
       }
       throw err;
     }
-    if (!calls.length) return;
+    if (!calls.length) {
+      if (!text.trim() && finishReason === 'length') {
+        throw new ProviderError('The model used up its answer length while thinking. Try again, or ask a narrower question.', { code: 'length' });
+      }
+      return;
+    }
 
     convo.push({
       role: 'assistant',

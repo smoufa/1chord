@@ -5,6 +5,7 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env server/index.js",
     "start:1password": "op run --env-file=.env -- node server/index.js",
+    "dev:1password": "op run --env-file=.env -- node --watch-path=server --watch-path=js server/index.js",
     "test": "node --test tests/*.test.js",
     "check-provider": "node --env-file-if-exists=.env scripts/check-provider.mjs",
     "check-provider:1password": "op run --env-file=.env -- node scripts/check-provider.mjs"

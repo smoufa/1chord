@@ -2,9 +2,9 @@
 // numbers in answers are exact instead of guessed by the model.
 
 import {
-  CHORD_TYPES, PROGRESSION_STYLES, SCALE_DEGREES, chordNotes, getType, progressionChords, spell,
+  CHORD_TYPES, INTERVALS, PROGRESSION_STYLES, SCALE_DEGREES, chordNotes, getType, mod, parseNote, progressionChords, spell,
 } from '../js/theory.js';
-import { INSTRUMENTS, describeVoicing, findVoicings, voiceLead } from '../js/voicings.js';
+import { INSTRUMENTS, describeVoicing, fingerNumbers, findVoicings, voiceLead } from '../js/voicings.js';
 import { chordName, parseChord, supportedSuffixes } from '../js/chords.js';
 
 const fmtFrets = (v) => v.frets.map((f) => (f === null ? 'x' : f)).join('-');
@@ -29,7 +29,45 @@ function instrumentArg(name, fallback = 'guitar') {
 
 /** Voicing as compact data for the model and the UI. */
 function voicingData(inst, v) {
-  return { frets: fmtFrets(v), where: describeVoicing(inst, v), tones: v.tones.map((t) => t ?? 'x').join(' ') };
+  return {
+    frets: fmtFrets(v),
+    fingers: fingerNumbers(v.frets).map((f) => (f === null ? 'x' : f)).join('-'),
+    where: describeVoicing(inst, v),
+    tones: v.tones.map((t) => t ?? 'x').join(' '),
+  };
+}
+
+const FINGER_NAMES = ['open', 'index', 'middle', 'ring', 'pinky'];
+
+/**
+ * What each string plays in a voicing, e.g. "D string fret 4 = F# (R, ring finger); …".
+ * `fretsText` is "x-x-4-3-2-4". Returns null if it doesn't match the chord.
+ */
+export function voicingDetail(symbol, instrumentId, fretsText) {
+  const c = parseChord(symbol);
+  const inst = INSTRUMENTS[instrumentId] || INSTRUMENTS.guitar;
+  if (!c || typeof fretsText !== 'string') return null;
+  const frets = fretsText.split('-').map((f) => (f === 'x' ? null : Number(f)));
+  if (frets.length !== inst.tuning.length || frets.some((f) => f !== null && !(Number.isInteger(f) && f >= 0 && f <= 24))) return null;
+  const type = getType(c.quality, c.typeId);
+  const notes = chordNotes(c.root, type);
+  const rootPc = parseNote(c.root).pc;
+  const fingers = fingerNumbers(frets);
+  const parts = [];
+  for (let i = 0; i < frets.length; i++) {
+    const name = `${inst.shortNames[i]} string`;
+    if (frets[i] === null) {
+      parts.push(`${name} not played`);
+      continue;
+    }
+    const pc = mod(inst.tuning[i] + frets[i], 12);
+    const n = notes.find((x) => mod(rootPc + INTERVALS[x.interval].semi, 12) === pc);
+    if (!n) return null;
+    const where = frets[i] === 0 ? 'open' : `fret ${frets[i]}`;
+    const finger = frets[i] === 0 ? '' : `, ${FINGER_NAMES[fingers[i]] || 'some'} finger`;
+    parts.push(`${name} ${where} = ${n.name} (${n.label}${finger})`);
+  }
+  return parts.join('; ');
 }
 
 // Scale degrees for key_chords: [interval from key root, roman, triad suffix, seventh suffix]
@@ -202,6 +240,8 @@ export function chordFacts(symbol, instrumentId = 'guitar') {
   const type = getType(c.quality, c.typeId);
   const inst = INSTRUMENTS[instrumentId] || INSTRUMENTS.guitar;
   const notes = chordNotes(c.root, type).map((n) => `${n.name} (${n.label})`).join(', ');
-  const shapes = findVoicings(inst, c.root, type).slice(0, 3).map((v) => `${fmtFrets(v)} [${describeVoicing(inst, v)}]`);
+  const shapes = findVoicings(inst, c.root, type)
+    .slice(0, 3)
+    .map((v) => `${fmtFrets(v)} [${describeVoicing(inst, v)}; fingers ${fingerNumbers(v.frets).map((f) => (f === null ? 'x' : f)).join('-')}]`);
   return `${chordName(c.root, type)} (${type.name}): notes ${notes}. Common ${inst.id} shapes: ${shapes.join('; ')}.`;
 }

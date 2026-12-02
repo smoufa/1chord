@@ -204,7 +204,7 @@ function fingering(frets, relaxed = false) {
   frets.forEach((f, s) => {
     if (f) notes.push({ s, f });
   });
-  if (!notes.length) return { fingers: 0, barre: null, stretch: 0 };
+  if (!notes.length) return { fingers: 0, barre: null, stretch: 0, placed: [] };
   const minF = Math.min(...notes.map((x) => x.f));
   if (Math.max(...notes.map((x) => x.f)) - minF > 3) return null;
 
@@ -223,7 +223,7 @@ function fingering(frets, relaxed = false) {
         placed.push({ ...x, finger });
         prev = finger;
       }
-      if (ok && (relaxed || !crossed(placed))) return { fingers: placed.length + (barre ? 1 : 0), barre, stretch };
+      if (ok && (relaxed || !crossed(placed))) return { fingers: placed.length + (barre ? 1 : 0), barre, stretch, placed };
     }
     return null;
   };
@@ -273,6 +273,22 @@ function crossed(placed) {
     }
   }
   return false;
+}
+
+/**
+ * Suggested finger for each string, chord-chart style: 1 = index … 4 = pinky,
+ * 0 = open string, null = not played. Barre strings get finger 1.
+ */
+export function fingerNumbers(frets) {
+  const hand = fingering(frets) || fingering(frets, true);
+  return frets.map((f, s) => {
+    if (f === null) return null;
+    if (f === 0) return 0;
+    if (!hand) return null;
+    const { barre } = hand;
+    if (barre && f === barre.fret && s >= barre.from && s <= barre.to) return 1;
+    return hand.placed.find((p) => p.s === s)?.finger ?? (barre ? 1 : null);
+  });
 }
 
 /** MIDI notes of a voicing, in string order. */

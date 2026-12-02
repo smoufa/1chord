@@ -1,7 +1,7 @@
 // System prompt: role, scope, answer style, and what the user is looking at in the app.
 
 import { supportedSuffixes } from '../js/chords.js';
-import { chordFacts } from './tools.js';
+import { chordFacts, voicingDetail } from './tools.js';
 
 const VIEWS = { explore: 'Explore (one chord on the fretboard)', progressions: 'Progressions', favorites: 'Favorites (saved voicings)' };
 
@@ -20,7 +20,9 @@ export function systemPrompt(context, { tools = true } = {}) {
     tools
       ? '- Never invent fret numbers or chord spellings: call find_voicings or build_progression for shapes and chord_info or key_chords for notes. Shapes you look up are shown to the user as chord diagrams automatically, so refer to them briefly instead of listing them all again.'
       : '- Never invent fret numbers: only mention shapes listed in the facts below; otherwise describe the chord by its notes.',
-    '- Fret lists go from the lowest-pitched string to the highest (guitar: E A D G B e; ukulele: G C E A); x = not played, 0 = open string.',
+    '- Fret lists go from the lowest-pitched string to the highest (guitar: E A D G B e; ukulele: G C E A); x = not played, 0 = open string. Finger lists use 1 = index, 2 = middle, 3 = ring, 4 = pinky, 0 = open.',
+    '- When you give fingering advice (which finger to move or lift, which string carries a note), use the string-by-string facts or tool results; never work it out yourself.',
+    '- Think briefly, then answer.',
     '- Explain theory in plain words, connect it to what the user hears and plays, and end with something concrete to try on the instrument when it fits.',
     '',
     describeContext(context),
@@ -39,6 +41,8 @@ export function describeContext(ctx) {
       line += `, voicing ${num(v.index)} of ${num(v.count)}: ${str(v.frets)} (${str(v.where)})`;
     }
     lines.push(line);
+    const detail = v && voicingDetail(ctx.chord, inst, v.frets);
+    if (detail) lines.push(`- That voicing string by string (computed by the app): ${detail}`);
     const facts = chordFacts(ctx.chord, inst);
     if (facts) lines.push(`- Facts (computed by the app): ${facts}`);
   }
