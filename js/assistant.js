@@ -8,6 +8,9 @@ import { renderBox } from './fretboard.js';
 
 const HISTORY_KEY = '1chord:assistant:history';
 const SETTINGS_KEY = '1chord:assistant:settings';
+const WIDTH_KEY = '1chord:assistant:width';
+const DEFAULT_WIDTH = 440;
+const MIN_WIDTH = 320;
 const MAX_HISTORY = 40;
 
 const TOOL_LABELS = {
@@ -360,6 +363,50 @@ export function createAssistant(app) {
 
   const isOpen = () => !el.panel.hidden;
 
+  // ------------------------------------------------------------ resizing
+
+  const maxWidth = () => Math.max(MIN_WIDTH, Math.min(1000, Math.round(window.innerWidth * 0.7)));
+  let width = load(WIDTH_KEY, DEFAULT_WIDTH);
+
+  function setWidth(w, { persist = false } = {}) {
+    width = Math.round(Math.min(maxWidth(), Math.max(MIN_WIDTH, Number(w) || DEFAULT_WIDTH)));
+    document.documentElement.style.setProperty('--as-width', `${width}px`);
+    el.resizer.setAttribute('aria-valuenow', String(width));
+    el.resizer.setAttribute('aria-valuemax', String(maxWidth()));
+    if (persist) save(WIDTH_KEY, width);
+  }
+  setWidth(width);
+  window.addEventListener('resize', () => setWidth(width));
+
+  el.resizer.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    el.resizer.setPointerCapture(e.pointerId);
+    document.body.classList.add('as-resizing');
+    // clientWidth excludes the page scrollbar, so the edge follows the pointer exactly.
+    const move = (ev) => setWidth(document.documentElement.clientWidth - ev.clientX);
+    const up = () => {
+      el.resizer.removeEventListener('pointermove', move);
+      el.resizer.removeEventListener('pointerup', up);
+      el.resizer.removeEventListener('pointercancel', up);
+      document.body.classList.remove('as-resizing');
+      setWidth(width, { persist: true });
+    };
+    el.resizer.addEventListener('pointermove', move);
+    el.resizer.addEventListener('pointerup', up);
+    el.resizer.addEventListener('pointercancel', up);
+  });
+  el.resizer.addEventListener('dblclick', () => setWidth(DEFAULT_WIDTH, { persist: true }));
+  el.resizer.addEventListener('keydown', (e) => {
+    const step = e.shiftKey ? 80 : 24;
+    if (e.key === 'ArrowLeft') setWidth(width + step, { persist: true });
+    else if (e.key === 'ArrowRight') setWidth(width - step, { persist: true });
+    else if (e.key === 'Home') setWidth(maxWidth(), { persist: true });
+    else if (e.key === 'End') setWidth(MIN_WIDTH, { persist: true });
+    else return;
+    e.preventDefault();
+  });
+
   // ------------------------------------------------------------ events
 
   el.fab.addEventListener('click', () => (isOpen() ? close() : open()));
@@ -486,6 +533,8 @@ function buildDom() {
   panel.hidden = true;
   panel.setAttribute('aria-label', 'Music assistant');
   panel.innerHTML = `
+    <div class="as-resize" role="separator" aria-orientation="vertical" aria-label="Resize assistant (drag, or use arrow keys; double-click to reset)"
+      title="Drag to resize · double-click to reset" tabindex="0" aria-valuemin="${MIN_WIDTH}"></div>
     <header class="as-head">
       <div class="as-title"><span class="as-spark">✦</span> Assistant</div>
       <div class="as-head-actions">
@@ -529,6 +578,7 @@ function buildDom() {
     modelSel: q('.as-model'),
     clear: q('.as-clear'),
     closeBtn: q('.as-close'),
+    resizer: q('.as-resize'),
   };
 }
 
