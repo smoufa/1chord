@@ -86,7 +86,7 @@ tiny escaping renderer (no raw HTML from the model).
 - [x] Node server replacing `serve.py` (static, no-cache, localhost only, `.env` config)
 - [x] Provider interface + registry, OpenAI-compatible base, Hetzner preset, mock provider
 - [x] Assistant API: providers/status endpoint, streaming chat endpoint (SSE, abort, 429 handling)
-- [ ] Live check against Hetzner: streaming, tool calling, thinking output (decides tool vs. fallback mode)
+- [x] Live check against Hetzner: streaming, tool calling, thinking output (decides tool vs. fallback mode)
 
 ### 2. Music grounding
 - [x] Music tools over the existing engine + tool loop with round limit
@@ -100,7 +100,7 @@ tiny escaping renderer (no raw HTML from the model).
 
 ### 4. Quality
 - [x] Tests: providers against a fake OpenAI-compatible server (stream, tools, errors, 429), tools, markdown escaping, routes
-- [ ] README (setup, `.env`, adding a provider), browser verification, final live test
+- [x] README (setup, `.env`, adding a provider), browser verification, final live test
 
 ## Risks & open questions
 
@@ -119,3 +119,17 @@ tiny escaping renderer (no raw HTML from the model).
 - Existing engine tests keep passing.
 - Browser check with the mock provider (panel, streaming, chips, diagrams, context, mobile).
 - Live check with your Hetzner key: a few real questions per view.
+
+## Findings from the live test (26-12-02)
+
+- Hetzner's live model list differs from the docs: no Qwen models; offers GLM-5.3, GLM-5.3-Flash,
+  Aleph-Alpha Kolibri-1 (+ bge-m3 embeddings). Default is now `z-ai/glm-5.3-flash`; the provider falls
+  back to the first offered model if the default disappears, and hides non-chat models.
+- GLM-5.3-Flash supports streaming, tool calling and separate reasoning output → tool mode, no fallback needed.
+- Reasoning used up the 1500-token budget → raised to 6000, "think briefly" in the prompt, clear error if it still happens.
+- The model guessed which string carries which note → the engine now provides fingerings and the prompt
+  lists the current voicing string by string.
+- Follow-up questions drifted to an older chord in the history → suggestions name their subject and the
+  prompt says the on-screen context wins.
+- 1Password: `op run` asks for approval per process → `npm run dev:1password` keeps one session and
+  reloads code changes.

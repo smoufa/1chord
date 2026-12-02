@@ -22,6 +22,7 @@ export function systemPrompt(context, { tools = true } = {}) {
       : '- Never invent fret numbers: only mention shapes listed in the facts below; otherwise describe the chord by its notes.',
     '- Fret lists go from the lowest-pitched string to the highest (guitar: E A D G B e; ukulele: G C E A); x = not played, 0 = open string. Finger lists use 1 = index, 2 = middle, 3 = ring, 4 = pinky, 0 = open.',
     '- When you give fingering advice (which finger to move or lift, which string carries a note), use the string-by-string facts or tool results; never work it out yourself.',
+    '- Lifting a finger leaves that string ringing open (a different note) unless it is muted: say "mute the string" when a note should disappear.',
     '- Think briefly, then answer.',
     '- Explain theory in plain words, connect it to what the user hears and plays, and end with something concrete to try on the instrument when it fits.',
     '',
@@ -53,7 +54,7 @@ export function describeContext(ctx) {
       `- Progression: ${str(p.name)} in ${str(p.key)} (${Array.isArray(p.romans) ? p.romans.map(str).join(' – ') : ''}), style ${str(p.style)}, rhythm ${str(p.rhythm)}, ${num(p.tempo)} bpm: ${chords}`,
     );
   }
-  lines.push('When the user says "this chord", "this shape" or "this progression", they mean the above.');
+  lines.push('When the user says "this chord", "this shape" or "this progression", they mean the above. This is what is on screen now: if earlier messages were about something else, answer about this.');
   return lines.join('\n');
 }
 

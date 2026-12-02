@@ -432,10 +432,12 @@ function toneList(inst, parsed, type, frets) {
 export function suggestions(ctx, hasHistory) {
   const chord = ctx.chord ? prettyChord(ctx.chord) : null;
   if (ctx.view === 'progressions' && ctx.progression) {
+    // Name the subject: earlier messages may be about another chord.
+    const key = ctx.progression.key.replace(/^([A-G])#/, '$1♯').replace(/^([A-G])b/, '$1♭');
     return [
-      'Why does this progression work?',
-      'Which scale can I improvise with over it?',
-      'Make it sound more interesting',
+      `Why does this ${key} progression work?`,
+      `Which scale can I improvise with over this ${key} progression?`,
+      `Make this ${key} progression sound more interesting`,
       'Give me a strumming tip for this rhythm',
     ];
   }
