@@ -1,4 +1,10 @@
+/*
+ * Colors live only in these two token blocks (light, then dark).
+ * Rules below must use var(--…) instead of literal colors, so every
+ * existing and future rule follows the theme. tests/theme.test.js checks this.
+ */
 :root {
+  color-scheme: light;
   --page-bg: #e8edf3;
   --surface: #f8fafc;
   --panel: #ffffff;
@@ -13,13 +19,53 @@
   --wheel-text: #e6edf7;
   --wheel-muted: #8b9bb4;
   --accent: #2dd4bf;
-  --accent-deep: #0d9488;
+  --accent-deep: #0f766e;
   --accent-soft: #ccfbf1;
+  --on-accent: #0f172a;
   --coral: #ff7a59;
+  --coral-deep: #e04e2a;
   --coral-soft: #ffe4dc;
+  --on-root: #ffffff;
+  --fret: #c3cedb;
+  --string: #334155;
+  --inlay: #e2e8f0;
+  --knob: #ffffff;
+  --knob-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+  --page-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 16px 48px rgba(15, 23, 42, 0.08);
   --display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --radius: 16px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page-bg: #070b14;
+  --surface: #0f1626;
+  --panel: #172033;
+  --panel-2: #131b2c;
+  --ink: #e6edf7;
+  --ink-soft: #97a6bc;
+  --line: #2a3750;
+  --wheel: #1a2844;
+  --wheel-2: #213153;
+  --wheel-line: #34476b;
+  --wheel-hover: #2d4170;
+  --wheel-text: #e6edf7;
+  --wheel-muted: #9aabc6;
+  --accent: #2dd4bf;
+  --accent-deep: #2dd4bf;
+  --accent-soft: #123f3d;
+  --on-accent: #0f172a;
+  --coral: #ff8a6b;
+  --coral-deep: #ff8a6b;
+  --coral-soft: #44251d;
+  --on-root: #0f172a;
+  --fret: #3a4a63;
+  --string: #a5b4c8;
+  --inlay: #222e44;
+  --knob: #ffffff;
+  --knob-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --page-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 48px rgba(0, 0, 0, 0.45);
 }
 
 * { box-sizing: border-box; }
@@ -57,7 +103,7 @@ kbd {
   padding: 28px clamp(16px, 4vw, 48px) 40px;
   background: var(--surface);
   border-radius: 24px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 16px 48px rgba(15, 23, 42, 0.08);
+  box-shadow: var(--page-shadow);
 }
 
 /* ---------------------------------------------------------------- header */
@@ -99,11 +145,48 @@ kbd {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+  background: var(--knob);
+  box-shadow: var(--knob-shadow);
   transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.4, 1.3);
 }
 #switch-inst[aria-checked='true'] .knob { transform: translateX(20px); }
+
+/* Light/dark switch, top right of the page */
+.masthead { position: relative; }
+#switch-theme {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 52px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--ink-soft);
+  transition: background 0.2s, border-color 0.2s;
+}
+#switch-theme:hover { border-color: var(--ink-soft); }
+#switch-theme .knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--knob);
+  color: var(--on-accent);
+  box-shadow: var(--knob-shadow);
+  transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.4, 1.3);
+}
+#switch-theme[aria-checked='true'] { background: var(--wheel); }
+#switch-theme[aria-checked='true'] .knob { transform: translateX(24px); }
+#switch-theme svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#switch-theme .moon { display: none; fill: currentColor; stroke: none; }
+#switch-theme[aria-checked='true'] .moon { display: block; }
+#switch-theme[aria-checked='true'] .sun { display: none; }
 
 h1 {
   font-family: var(--display);
@@ -140,7 +223,7 @@ h1 {
   padding: 0 5px;
   border-radius: 999px;
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
   font-size: 0.75em;
 }
 
@@ -177,7 +260,7 @@ h1 {
 .cell { cursor: pointer; outline: none; }
 .cell:hover path, .cell:focus-visible path { fill: var(--wheel-hover); }
 .cell.selected path { fill: var(--accent); }
-.cell.selected text { fill: var(--ink); }
+.cell.selected text { fill: var(--on-accent); }
 .hub { fill: var(--surface); }
 .hub-label {
   text-anchor: middle;
@@ -217,13 +300,13 @@ h1 {
   color: var(--ink-soft);
 }
 .star:hover { border-color: var(--ink-soft); }
-.star.on { color: var(--coral); border-color: var(--coral); background: var(--coral-soft); }
+.star.on { color: var(--coral-deep); border-color: var(--coral); background: var(--coral-soft); }
 
 .neck { width: 100%; height: auto; display: block; margin: 6px 0 2px; }
-.neck .inlay { fill: #e2e8f0; }
-.fret { stroke: #c3cedb; stroke-width: 1.4; }
+.neck .inlay { fill: var(--inlay); }
+.fret { stroke: var(--fret); stroke-width: 1.4; }
 .nut { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
-.string { stroke: #334155; opacity: 0.85; }
+.string { stroke: var(--string); opacity: 0.85; }
 .string-name { font-size: 13px; font-weight: 600; fill: var(--ink-soft); text-anchor: middle; }
 .fret-num { font-size: 11px; font-weight: 700; text-anchor: middle; fill: var(--ink-soft); letter-spacing: 0.04em; }
 .muted { font-size: 18px; text-anchor: middle; fill: var(--ink-soft); }
@@ -233,10 +316,10 @@ h1 {
 .dot circle, circle.dot { stroke: var(--ink); stroke-width: 1.2; }
 .dot text { font-size: 11.5px; font-weight: 700; text-anchor: middle; pointer-events: none; }
 .dot.root circle, circle.dot.root { fill: var(--ink); }
-.dot.root text { fill: #fff; }
+.dot.root text { fill: var(--on-root); }
 .dot.color circle, circle.dot.color { fill: var(--accent); }
 .dot.tone circle, circle.dot.tone { fill: var(--coral); }
-.dot.color text, .dot.tone text { fill: var(--ink); }
+.dot.color text, .dot.tone text { fill: var(--on-accent); }
 .dot.open circle { fill: var(--panel); stroke-width: 2; }
 .dot.open.color circle { stroke: var(--accent-deep); }
 .dot.open.tone circle { stroke: var(--coral); }
@@ -288,10 +371,10 @@ circle.dot.open.tone { stroke: var(--coral); }
   transition: border-color 0.12s, background 0.12s;
 }
 .chip:hover { border-color: var(--ink-soft); }
-.chip.active { background: var(--accent); border-color: var(--accent-deep); }
+.chip.active { background: var(--accent); border-color: var(--accent-deep); color: var(--on-accent); }
 .chip-sym { font-family: var(--display); font-weight: 700; font-size: 1rem; }
 .chip-name { font-size: 0.7rem; color: var(--ink-soft); }
-.chip.active .chip-name { color: var(--ink); }
+.chip.active .chip-name { color: var(--on-accent); }
 .chip kbd { position: absolute; top: 6px; right: 6px; font-size: 0.6rem; opacity: 0.75; }
 
 .info { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -360,7 +443,7 @@ circle.dot.open.tone { stroke: var(--coral); }
   position: absolute; top: 6px; right: 8px;
   border: 0; background: none; font-size: 1.1rem; color: var(--ink-soft); line-height: 1;
 }
-.remove:hover { color: var(--coral); }
+.remove:hover { color: var(--coral-deep); }
 .empty { color: var(--ink-soft); font-style: italic; grid-column: 1 / -1; }
 
 /* ---------------------------------------------------------------- small screens */
@@ -371,6 +454,7 @@ circle.dot.open.tone { stroke: var(--coral); }
 }
 @media (max-width: 520px) {
   .page { margin: 0; border-radius: 0; padding: 20px 14px 32px; }
+  #switch-theme { top: -6px; right: -2px; }
   .tabs button { padding: 6px 12px; }
   .board-card { padding: 12px 10px 10px; }
   .chip { min-width: 0; flex: 1 1 30%; }
