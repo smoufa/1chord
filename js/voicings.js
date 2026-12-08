@@ -5,7 +5,6 @@ import { INTERVALS, mod, parseNote } from './theory.js';
 export const INSTRUMENTS = {
   guitar: {
     id: 'guitar',
-    name: 'Guitar',
     // MIDI notes of the open strings, lowest string first.
     tuning: [40, 45, 50, 55, 59, 64],
     stringNames: ['E', 'A', 'D', 'G', 'B', 'E'],
@@ -21,7 +20,6 @@ export const INSTRUMENTS = {
   },
   ukulele: {
     id: 'ukulele',
-    name: 'Ukulele',
     // Re-entrant GCEA: the G string is high, so the "bass" is the C string.
     tuning: [67, 60, 64, 69],
     stringNames: ['G', 'C', 'E', 'A'],
@@ -296,24 +294,25 @@ export function voicingMidi(inst, voicing) {
   return voicing.frets.map((f, i) => (f === null ? null : inst.tuning[i] + f));
 }
 
-/** Where the voicing sits on the neck. */
-export function positionLabel(v) {
-  if (v.position === 0) return 'Open position';
-  const n = v.position;
-  const suffix = n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th';
-  return `${n}${suffix} fret`;
+/** Where the voicing sits on the neck: "Open position", "3rd fret". `tr` is a translator (js/i18n.js). */
+export function positionLabel(v, tr) {
+  return tr('voicing.position', { fret: v.position });
 }
 
-const BASS_NAMES = { R: '', 3: '3rd', b3: '3rd', 5: '5th', b7: '7th', 7: '7th', 9: '9th', 2: '2nd', 4: '4th', 6: '6th', 11: '11th', '#11': '♯11' };
+// Bass interval → `degree` value of the voicing.bass message (select keys must be plain words).
+const BASS_DEGREES = { 2: '2', b3: '3', 3: '3', 4: '4', 5: '5', 6: '6', b7: '7', 7: '7', 9: '9', 11: '11', '#11': 'sharp11' };
 
 /** Position plus which strings are played and what is in the bass, e.g. "5th fret · G B e · 3rd in bass". */
-export function describeVoicing(inst, v) {
-  const parts = [positionLabel(v)];
+export function describeVoicing(inst, v, tr) {
+  const parts = [positionLabel(v, tr)];
   const played = v.frets.map((f, i) => (f === null ? null : inst.shortNames[i])).filter(Boolean);
   if (played.length < inst.tuning.length) parts.push(played.join(' '));
-  if (v.bass && v.bass !== 'R') parts.push(`${BASS_NAMES[v.bass] || v.bass} in bass`);
+  if (v.bass && v.bass !== 'R') parts.push(tr('voicing.bass', { degree: BASS_DEGREES[v.bass] ?? v.bass }));
   return parts.join(' · ');
 }
+
+/** Display name of an instrument. */
+export const instrumentName = (tr, inst) => tr(`instrument.${inst.id}`);
 
 /** Average fretted position, used to keep progressions in one area of the neck. */
 export function centroid(v) {

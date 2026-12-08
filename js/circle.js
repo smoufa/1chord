@@ -1,6 +1,7 @@
 // Circle of fifths: majors on the outer ring, relative minors on the inner ring.
 
 import { CIRCLE, prettyNote } from './theory.js';
+import { t } from './locale.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const R_OUT = 190;
@@ -34,7 +35,7 @@ function wedge(r1, r2, a0, a1) {
 export function createCircle(svg, onPick) {
   svg.setAttribute('viewBox', '-200 -200 400 400');
   svg.setAttribute('role', 'group');
-  svg.setAttribute('aria-label', 'Circle of fifths');
+  svg.setAttribute('aria-label', t('circle.label'));
   svg.append(el('circle', { r: R_OUT + 6, class: 'wheel-bg' }));
 
   const cells = [];
@@ -49,7 +50,7 @@ export function createCircle(svg, onPick) {
         class: `cell ${quality}`,
         tabindex: 0,
         role: 'button',
-        'aria-label': `${prettyNote(root)} ${quality}`,
+        'aria-label': t('key.name', { root: prettyNote(root), quality }),
       });
       g.append(el('path', { d: wedge(r1, r2, a0, a1) }));
       const [tx, ty] = polar((r1 + r2) / 2, i * 30);

@@ -1,8 +1,10 @@
 import {
   CHORD_TYPES, CIRCLE, INTERVALS, PROGRESSIONS, PROGRESSION_STYLES,
-  chordNotes, chordSymbol, getType, parseNote, prettyNote, progressionChords, spell,
+  chordNotes, chordSymbol, getType, parseNote, prettyNote, progressionChords, progressionName, spell, styleName, typeBlurb, typeName,
 } from './theory.js';
-import { INSTRUMENTS, centroid, describeVoicing, findVoicings, positionLabel, voiceLead, voicingMidi } from './voicings.js';
+import {
+  INSTRUMENTS, centroid, describeVoicing, findVoicings, instrumentName, positionLabel, voiceLead, voicingMidi,
+} from './voicings.js';
 import { renderBox, renderNeck } from './fretboard.js';
 import { createCircle, circleIndex } from './circle.js';
 import { audioNow, playChord, stopAll } from './audio.js';
@@ -135,7 +137,7 @@ function render() {
   const I = inst();
   $('switch-inst').setAttribute('aria-checked', state.inst === 'ukulele');
   for (const b of document.querySelectorAll('.inst-label')) b.classList.toggle('active', b.dataset.inst === state.inst);
-  document.title = `1Chord · ${I.name}`;
+  document.title = `1Chord · ${instrumentName(t, I)}`;
   document.body.dataset.inst = state.inst;
 
   for (const b of document.querySelectorAll('.tabs [data-view]')) {
@@ -149,11 +151,22 @@ function render() {
     state.root,
     state.quality,
     prettyNote(state.root) + (state.quality === 'minor' ? 'm' : ''),
-    (state.quality === 'major' ? 'MAJOR' : 'MINOR') + (keyMode ? ' KEY' : ''),
+    t('circle.hub', { quality: state.quality, mode: keyMode ? 'key' : 'chord' }),
   );
-  $('wheel-hint').innerHTML = keyMode
-    ? 'Click a chord to choose the key · <kbd>←</kbd><kbd>→</kbd> move around'
-    : '<kbd>←</kbd><kbd>→</kbd> around the circle · <kbd>↑</kbd><kbd>↓</kbd> major/minor · <kbd>1</kbd>–<kbd>9</kbd> enhancements · <kbd>,</kbd><kbd>.</kbd> voicings · <kbd>F</kbd> save · <kbd>U</kbd> instrument · <kbd>H</kbd> assistant';
+  renderHint(
+    $('wheel-hint'),
+    keyMode
+      ? [[[], 'hint.pickKey'], [['←', '→'], 'hint.moveAround']]
+      : [
+        [['←', '→'], 'hint.aroundCircle'],
+        [['↑', '↓'], 'hint.majorMinor'],
+        [['1', '–', '9'], 'hint.enhancements'],
+        [[',', '.'], 'hint.voicings'],
+        [['F'], 'hint.save'],
+        [['U'], 'hint.instrument'],
+        [['H'], 'hint.assistant'],
+      ],
+  );
 
   if (state.view === 'explore') renderExplore();
   if (state.view === 'progressions') renderProgressions();
@@ -162,21 +175,36 @@ function render() {
   assistant?.refresh();
 }
 
+/** Keyboard hint line: [[keys, messageKey], …] → "<kbd>←</kbd><kbd>→</kbd> around the circle · …". */
+function renderHint(el, items) {
+  el.replaceChildren();
+  items.forEach(([keys, key], i) => {
+    if (i) el.append(' · ');
+    for (const k of keys) el.append(k === '–' ? k : Object.assign(document.createElement('kbd'), { textContent: k }));
+    el.append((keys.length ? ' ' : '') + t(key));
+  });
+}
+
+/** Interval label: the root is a word ("R"), the others are numbers. */
+const intervalLabel = (tone) => (tone === 'R' ? t('interval.root') : INTERVALS[tone].label);
+
 function labelFor(tone) {
-  return state.labels === 'notes' ? prettyNote(spell(state.root, tone)) : INTERVALS[tone].label;
+  return state.labels === 'notes' ? prettyNote(spell(state.root, tone)) : intervalLabel(tone);
 }
 
 function renderExplore() {
   const I = inst();
-  const t = type();
+  const ty = type();
   const list = currentVoicings();
   const v = currentVoicing();
 
-  $('type-name').textContent = t.name;
-  $('symbol').textContent = chordSymbol(state.root, t);
-  renderNeck($('neck'), I, v, t, labelFor, { window: narrow.matches ? 6 : I.frets });
+  $('type-name').textContent = typeName(t, ty);
+  $('symbol').textContent = chordSymbol(state.root, ty);
+  renderNeck($('neck'), I, v, ty, labelFor, { window: narrow.matches ? 6 : I.frets });
 
-  $('voicing-label').textContent = v ? `${state.vi + 1} of ${list.length} · ${describeVoicing(I, v)}` : 'No playable voicing found';
+  $('voicing-label').textContent = v
+    ? t('explore.voicingOf', { index: state.vi + 1, count: list.length, where: describeVoicing(I, v, t) })
+    : t('explore.noVoicing');
   $('prev-voicing').disabled = $('next-voicing').disabled = list.length < 2;
 
   const fav = v && isFavorite(v);
@@ -188,8 +216,11 @@ function renderExplore() {
   for (const b of $('label-toggle').children) b.setAttribute('aria-pressed', b.dataset.labels === state.labels);
 
   const plain = CHORD_TYPES[state.quality][0];
-  $('play-compare').innerHTML = `Compare with ${chordSymbol(state.root, plain)} <kbd>C</kbd>`;
-  $('play-compare').disabled = t.id === plain.id;
+  $('play-compare').replaceChildren(
+    t('explore.compare', { chord: chordSymbol(state.root, plain) }) + ' ',
+    Object.assign(document.createElement('kbd'), { textContent: 'C' }),
+  );
+  $('play-compare').disabled = ty.id === plain.id;
 
   // Enhancement chips
   const chips = $('chips');
@@ -197,28 +228,30 @@ function renderExplore() {
   CHORD_TYPES[state.quality].forEach((ct, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'chip' + (ct.id === t.id ? ' active' : '');
+    b.className = 'chip' + (ct.id === ty.id ? ' active' : '');
     b.setAttribute('role', 'option');
-    b.setAttribute('aria-selected', ct.id === t.id);
+    b.setAttribute('aria-selected', ct.id === ty.id);
     b.innerHTML = `<span class="chip-sym"></span><span class="chip-name"></span>${i < 9 ? `<kbd>${i + 1}</kbd>` : ''}`;
     b.querySelector('.chip-sym').textContent = chordSymbol(state.root, ct);
-    b.querySelector('.chip-name').textContent = ct.name;
+    b.querySelector('.chip-name').textContent = typeName(t, ct);
     b.addEventListener('click', () => pickType(ct.id));
     chips.append(b);
   });
 
-  $('blurb').textContent = t.blurb;
+  $('blurb').textContent = typeBlurb(t, ty);
   const present = new Set(v ? v.tones.filter(Boolean) : []);
   const notes = $('notes');
   notes.replaceChildren();
-  for (const n of chordNotes(state.root, t)) {
+  for (const n of chordNotes(state.root, ty)) {
     const li = document.createElement('li');
-    const kind = n.interval === 'R' ? 'root' : t.color.includes(n.interval) ? 'color' : 'tone';
+    const kind = n.interval === 'R' ? 'root' : ty.color.includes(n.interval) ? 'color' : 'tone';
     li.className = kind + (present.has(n.interval) ? '' : ' absent');
     li.innerHTML = '<b></b><span></span>';
     li.querySelector('b').textContent = prettyNote(n.name);
-    li.querySelector('span').textContent = n.label + (present.has(n.interval) ? '' : ' · left out');
-    li.title = present.has(n.interval) ? '' : 'This voicing leaves this note out (it is optional)';
+    li.querySelector('span').textContent = present.has(n.interval)
+      ? intervalLabel(n.interval)
+      : t('explore.leftOut', { interval: intervalLabel(n.interval) });
+    li.title = present.has(n.interval) ? '' : t('explore.leftOut.title');
     notes.append(li);
   }
 }
@@ -281,26 +314,30 @@ function renderFavorites() {
   const box = $('fav-list');
   box.replaceChildren();
   if (!favorites.length) {
-    box.innerHTML = '<p class="empty">Nothing saved yet. Find a voicing you love in Explore and tap ☆.</p>';
+    box.append(Object.assign(document.createElement('p'), { className: 'empty', textContent: t('favorites.empty') }));
     return;
   }
   // Current instrument first.
   const sorted = [...favorites].sort((a, b) => (a.inst === state.inst ? 0 : 1) - (b.inst === state.inst ? 0 : 1));
   for (const f of sorted) {
-    const t = getType(f.quality, f.typeId);
+    const ty = getType(f.quality, f.typeId);
     const I = INSTRUMENTS[f.inst];
     const card = document.createElement('div');
     card.className = 'mini-card';
     card.innerHTML = `
-      <button class="remove" type="button" title="Remove" aria-label="Remove from favorites">×</button>
+      <button class="remove" type="button">×</button>
       <div class="mini-sym"></div>
       <svg class="box"></svg>
       <div class="mini-meta"><span class="badge"></span><span class="pos"></span></div>
-      <div class="mini-actions"><button class="play" type="button">▶</button><button class="open" type="button">Open</button></div>`;
-    card.querySelector('.mini-sym').textContent = chordSymbol(f.root, t);
-    card.querySelector('.badge').textContent = I.name;
-    card.querySelector('.pos').textContent = positionLabel(f.voicing);
-    renderBox(card.querySelector('svg'), I, f.voicing, t);
+      <div class="mini-actions"><button class="play" type="button">▶</button><button class="open" type="button"></button></div>`;
+    card.querySelector('.remove').title = t('favorites.remove');
+    card.querySelector('.remove').setAttribute('aria-label', t('favorites.remove.label'));
+    card.querySelector('.play').title = t('common.play');
+    card.querySelector('.open').textContent = t('common.open');
+    card.querySelector('.mini-sym').textContent = chordSymbol(f.root, ty);
+    card.querySelector('.badge').textContent = instrumentName(t, I);
+    card.querySelector('.pos').textContent = positionLabel(f.voicing, t);
+    renderBox(card.querySelector('svg'), I, f.voicing, ty);
     card.querySelector('.play').addEventListener('click', () =>
       playChord(voicingMidi(I, f.voicing), { inst: f.inst }));
     card.querySelector('.open').addEventListener('click', () => openVoicing(f.inst, f.root, f.quality, f.typeId, f.voicing.frets));
@@ -318,12 +355,14 @@ function renderFavorites() {
 let prog = { timer: null, highlight: null, step: -1, chords: [] };
 
 // Strum patterns: [beat, direction, velocity]. "picking" plays single strings in eighth notes.
+// Names: rhythm.<id>.name in locales/<lang>.json.
 const RHYTHMS = [
-  { id: 'ballad', name: 'Ballad (one strum per bar)', hits: [[0, 'down', 0.95]] },
-  { id: 'folk', name: 'Folk (D · D U · U D U)', hits: [[0, 'down', 0.95], [1, 'down', 0.7], [1.5, 'up', 0.55], [2.5, 'up', 0.55], [3, 'down', 0.72], [3.5, 'up', 0.5]] },
-  { id: 'pop', name: 'Steady (D D D D)', hits: [[0, 'down', 0.95], [1, 'down', 0.65], [2, 'down', 0.8], [3, 'down', 0.65]] },
-  { id: 'picking', name: 'Fingerpicking (eighths)', picking: true },
+  { id: 'ballad', hits: [[0, 'down', 0.95]] },
+  { id: 'folk', hits: [[0, 'down', 0.95], [1, 'down', 0.7], [1.5, 'up', 0.55], [2.5, 'up', 0.55], [3, 'down', 0.72], [3.5, 'up', 0.5]] },
+  { id: 'pop', hits: [[0, 'down', 0.95], [1, 'down', 0.65], [2, 'down', 0.8], [3, 'down', 0.65]] },
+  { id: 'picking', picking: true },
 ];
+const rhythmName = (tr, r) => tr(`rhythm.${r.id}.name`);
 const progressionCache = new Map();
 
 function progressionsForKey() {
@@ -351,20 +390,20 @@ function buildProgression() {
 
 function renderProgressions() {
   const I = inst();
-  $('prog-key').textContent = `Key of ${prettyNote(state.root)} ${state.quality}`;
+  $('prog-key').textContent = t('progressions.key', { key: t('key.name', { root: prettyNote(state.root), quality: state.quality }) });
 
   const sel = $('prog-select');
   const list = progressionsForKey();
   const p = currentProgression();
-  sel.replaceChildren(...list.map((x) => new Option(`${x.name} (${x.romans.join(' – ')})`, x.id, false, x.id === p.id)));
+  sel.replaceChildren(...list.map((x) => new Option(`${progressionName(t, x)} (${x.romans.join(' – ')})`, x.id, false, x.id === p.id)));
   const ssel = $('style-select');
-  ssel.replaceChildren(...PROGRESSION_STYLES.map((s) => new Option(s.name, s.id, false, s.id === state.styleId)));
+  ssel.replaceChildren(...PROGRESSION_STYLES.map((s) => new Option(styleName(t, s), s.id, false, s.id === state.styleId)));
   const rsel = $('rhythm-select');
-  rsel.replaceChildren(...RHYTHMS.map((r) => new Option(r.name, r.id, false, r.id === state.rhythm)));
+  rsel.replaceChildren(...RHYTHMS.map((r) => new Option(rhythmName(t, r), r.id, false, r.id === state.rhythm)));
   $('tempo').value = state.tempo;
-  $('tempo-val').textContent = `${state.tempo} bpm`;
+  $('tempo-val').textContent = t('progressions.bpm', { tempo: state.tempo });
   $('prog-loop').checked = state.loop;
-  $('prog-play').textContent = prog.timer ? '■ Stop' : '▶ Play';
+  setPlayButton(!!prog.timer);
 
   prog.chords = buildProgression();
   const box = $('prog-chords');
@@ -373,17 +412,21 @@ function renderProgressions() {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'mini-card prog-card' + (i === prog.step ? ' current' : '');
-    card.title = 'Open in Explore';
+    card.title = t('progressions.openInExplore');
     card.innerHTML = `<div class="roman"></div><div class="mini-sym"></div><svg class="box"></svg><div class="mini-meta"><span class="pos"></span></div>`;
     card.querySelector('.roman').textContent = c.roman;
     card.querySelector('.mini-sym').textContent = chordSymbol(c.root, c.type);
-    card.querySelector('.pos').textContent = c.voicing ? positionLabel(c.voicing) : '—';
+    card.querySelector('.pos').textContent = c.voicing ? positionLabel(c.voicing, t) : '—';
     renderBox(card.querySelector('svg'), I, c.voicing, c.type);
     card.addEventListener('click', () => {
       if (c.voicing) openVoicing(state.inst, circleRoot(c.root, c.quality), c.quality, c.type.id, c.voicing.frets);
     });
     box.append(card);
   });
+}
+
+function setPlayButton(playing) {
+  $('prog-play').textContent = playing ? `■ ${t('progressions.stop')}` : `▶ ${t('progressions.play')}`;
 }
 
 function highlightStep() {
@@ -434,7 +477,7 @@ function playProgression() {
     prog.timer = setTimeout(tick, Math.max(0, (next - audioNow() - 0.25) * 1000));
   };
   prog.timer = setTimeout(tick, 0);
-  $('prog-play').textContent = '■ Stop';
+  setPlayButton(true);
 }
 
 /** Stop playback. `silence` also cuts notes that are still ringing or scheduled. */
@@ -445,7 +488,7 @@ function stopProgression(silence = true) {
   prog.timer = null;
   prog.step = -1;
   if (wasPlaying && silence) stopAll();
-  if ($('prog-play')) $('prog-play').textContent = '▶ Play';
+  setPlayButton(false);
   highlightStep();
 }
 
@@ -453,23 +496,31 @@ function stopProgression(silence = true) {
 
 const fretString = (v) => v.frets.map((f) => (f === null ? 'x' : f)).join('-');
 
-/** What the user is looking at, sent with every question. */
+/**
+ * What the user is looking at, sent with every question. Text is English (tEn) because the model's
+ * prompt is English; `locale` tells it which language to answer in. Ids let the panel show its own labels.
+ */
 function assistantContext() {
-  const ctx = { instrument: state.inst, view: state.view };
+  const ctx = { instrument: state.inst, view: state.view, locale: currentLocale() };
   if (state.view !== 'progressions') {
-    const t = type();
+    const ty = type();
     const v = currentVoicing();
-    ctx.chord = chordName(state.root, t);
-    ctx.chordName = t.name;
-    if (v) ctx.voicing = { frets: fretString(v), where: describeVoicing(inst(), v), index: state.vi + 1, count: currentVoicings().length };
+    ctx.chord = chordName(state.root, ty);
+    ctx.chordName = typeName(tEn, ty);
+    if (v) ctx.voicing = { frets: fretString(v), where: describeVoicing(inst(), v, tEn), index: state.vi + 1, count: currentVoicings().length };
   } else {
     const p = currentProgression();
+    const style = PROGRESSION_STYLES.find((s) => s.id === state.styleId);
+    const rhythm = RHYTHMS.find((r) => r.id === state.rhythm);
     ctx.progression = {
-      name: p.name,
+      id: p.id,
+      root: state.root,
+      quality: state.quality,
+      name: progressionName(tEn, p),
       key: `${state.root} ${state.quality}`,
       romans: p.romans,
-      style: PROGRESSION_STYLES.find((s) => s.id === state.styleId)?.name,
-      rhythm: RHYTHMS.find((r) => r.id === state.rhythm)?.name,
+      style: style && styleName(tEn, style),
+      rhythm: rhythm && rhythmName(tEn, rhythm),
       tempo: state.tempo,
       chords: (prog.chords.length ? prog.chords : buildProgression()).map(
         (c) => chordName(c.root, c.type) + (c.voicing ? ` (${fretString(c.voicing)})` : ''),
@@ -562,7 +613,7 @@ $('rhythm-select').addEventListener('change', (e) => {
 });
 $('tempo').addEventListener('input', (e) => {
   state.tempo = +e.target.value;
-  $('tempo-val').textContent = `${state.tempo} bpm`;
+  $('tempo-val').textContent = t('progressions.bpm', { tempo: state.tempo });
   saveSettings();
 });
 $('prog-loop').addEventListener('change', (e) => {
@@ -602,8 +653,8 @@ document.addEventListener('keydown', (e) => {
     else if (k === ',' || k === '[') stepVoicing(-1);
     else if (k === '.' || k === ']') stepVoicing(1);
     else if (/^[1-9]$/.test(k)) {
-      const t = CHORD_TYPES[state.quality][+k - 1];
-      if (t) pickType(t.id);
+      const ct = CHORD_TYPES[state.quality][+k - 1];
+      if (ct) pickType(ct.id);
     }
   } else if (state.view === 'progressions' && k === ' ' && !target.closest('button')) {
     e.preventDefault();
