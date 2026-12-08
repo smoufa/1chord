@@ -260,6 +260,70 @@
       "en": "Remove from favourites",
       "hash": "f3bee05dc046"
     },
+    "nav.pieces": {
+      "en": "Pieces",
+      "hash": "ded6f4b28fdf"
+    },
+    "pieces.title": {
+      "en": "Your pieces",
+      "hash": "8f2f32185078"
+    },
+    "pieces.intro": {
+      "en": "Songs, classical works, studies… Each piece gets a note in Obsidian for its tabs, sheet music, videos and links. The list is saved in this browser.",
+      "hash": "212c9bba0fc0"
+    },
+    "pieces.composer": {
+      "en": "Composer or artist",
+      "hash": "49afc7a6628e"
+    },
+    "pieces.titleField": {
+      "en": "Title",
+      "hash": "abcafc82daaf"
+    },
+    "pieces.add": {
+      "en": "Add",
+      "hash": "cbb95cf02b7d"
+    },
+    "pieces.empty": {
+      "en": "No pieces yet. Add the first one above.",
+      "hash": "52d6c3591db6"
+    },
+    "pieces.openInObsidian": {
+      "en": "Open in Obsidian",
+      "hash": "d4486dc76111"
+    },
+    "pieces.notePath": {
+      "en": "Note",
+      "hash": "74b487d9d223"
+    },
+    "pieces.notePath.title": {
+      "en": "Where the note is in the Obsidian vault",
+      "hash": "e3cd4ac3be8c"
+    },
+    "pieces.remove.label": {
+      "en": "Remove {title} from the list (its Obsidian note stays)",
+      "hash": "27941ded8172"
+    },
+    "pieces.settings": {
+      "en": "Obsidian settings",
+      "hash": "491caeba63c5"
+    },
+    "pieces.vaultName": {
+      "en": "Vault name",
+      "hash": "c4988b666f71"
+    },
+    "pieces.vaultPath": {
+      "en": "Vault folder",
+      "hash": "002364207d13"
+    },
+    "pieces.vaultPath.hint": {
+      "en": "Optional: the vault’s folder on this computer, e.g. /home/you/Documents/obsidian/Gitarre. With it, 1Chord creates a missing note itself, with a media folder next to it. Without it, Obsidian creates the note.",
+      "hash": "1276af2f2f56"
+    },
+    "pieces.error.notAVault": {
+      "en": "{path} is not an Obsidian vault (it has no .obsidian folder). Check the vault folder under Obsidian settings.",
+      "hash": "673a0f5c7754"
+    },
     "rhythm.ballad.name": {
       "en": "Ballad (one strum per bar)",
       "hash": "6dcd3cef0fc3"

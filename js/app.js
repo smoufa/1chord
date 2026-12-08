@@ -11,6 +11,9 @@ import { audioNow, playChord, stopAll } from './audio.js';
 import { chordName, parseChord } from './chords.js';
 import { createAssistant } from './assistant.js';
 import { LOCALES, currentLocale, initLocale, setLocale, t, tEn } from './locale.js';
+import {
+  DEFAULT_VAULT_NAME, PIECE_TEMPLATE, defaultNotePath, fillTemplate, normaliseNotePath, obsidianNewUri, obsidianOpenUri,
+} from './pieces.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -41,6 +44,7 @@ function renderLanguageSwitch() {
 }
 const SETTINGS_KEY = 'chord-enhancer:settings';
 const FAVORITES_KEY = 'chord-enhancer:favorites';
+const PIECES_KEY = '1chord:pieces';
 
 // ---------------------------------------------------------------- state
 
@@ -57,9 +61,13 @@ const state = {
   rhythm: 'folk',
   tempo: 80,
   loop: true,
+  vaultName: DEFAULT_VAULT_NAME,
+  vaultPath: '',
   ...load(SETTINGS_KEY, {}),
 };
 let favorites = load(FAVORITES_KEY, []);
+/** Pieces: { id, composer, title, notePath (vault-relative), noteCreated (asked Obsidian to create it) }. */
+let pieces = load(PIECES_KEY, []);
 
 function load(key, fallback) {
   try {
@@ -69,11 +77,14 @@ function load(key, fallback) {
   }
 }
 function saveSettings() {
-  const { inst, root, quality, typeId, vi, labels, view, progId, styleId, rhythm, tempo, loop } = state;
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify({ inst, root, quality, typeId, vi, labels, view, progId, styleId, rhythm, tempo, loop }));
+  const { inst, root, quality, typeId, vi, labels, view, progId, styleId, rhythm, tempo, loop, vaultName, vaultPath } = state;
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify({ inst, root, quality, typeId, vi, labels, view, progId, styleId, rhythm, tempo, loop, vaultName, vaultPath }));
 }
 function saveFavorites() {
   localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+}
+function savePieces() {
+  localStorage.setItem(PIECES_KEY, JSON.stringify(pieces));
 }
 
 const inst = () => INSTRUMENTS[state.inst];
@@ -143,8 +154,9 @@ function render() {
   for (const b of document.querySelectorAll('.tabs [data-view]')) {
     b.setAttribute('aria-selected', b.dataset.view === state.view);
   }
-  for (const v of ['explore', 'progressions', 'favorites']) $(`view-${v}`).hidden = v !== state.view;
+  for (const v of ['explore', 'progressions', 'favorites', 'pieces']) $(`view-${v}`).hidden = v !== state.view;
   $('fav-count').textContent = favorites.length || '';
+  $('piece-count').textContent = pieces.length || '';
 
   const keyMode = state.view === 'progressions';
   updateCircle(
@@ -171,6 +183,7 @@ function render() {
   if (state.view === 'explore') renderExplore();
   if (state.view === 'progressions') renderProgressions();
   if (state.view === 'favorites') renderFavorites();
+  if (state.view === 'pieces') renderPieces();
   saveSettings();
   assistant?.refresh();
 }
@@ -349,6 +362,119 @@ function renderFavorites() {
     box.append(card);
   }
 }
+
+// ---------------------------------------------------------------- pieces
+
+function renderPieces() {
+  $('vault-name').value = state.vaultName;
+  $('vault-path').value = state.vaultPath;
+  const list = $('piece-list');
+  list.replaceChildren();
+  if (!pieces.length) {
+    list.append(Object.assign(document.createElement('li'), { className: 'empty', textContent: t('pieces.empty') }));
+    return;
+  }
+  const collator = new Intl.Collator(currentLocale(), { sensitivity: 'base', numeric: true });
+  const sorted = [...pieces].sort((a, b) => collator.compare(a.composer, b.composer) || collator.compare(a.title, b.title));
+  for (const p of sorted) {
+    const row = document.createElement('li');
+    row.className = 'piece-row';
+    row.innerHTML = `
+      <div><div class="piece-name"></div><div class="piece-composer"></div></div>
+      <a class="obsidian-link"></a>
+      <label class="piece-path"><span></span><input type="text" spellcheck="false" /></label>
+      <button class="remove" type="button">×</button>`;
+    row.querySelector('.piece-name').textContent = p.title;
+    row.querySelector('.piece-composer').textContent = p.composer;
+    const link = row.querySelector('.obsidian-link');
+    link.textContent = t('pieces.openInObsidian');
+    link.href = obsidianOpenUri(state.vaultName, p.notePath);
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      openInObsidian(p);
+    });
+    const path = row.querySelector('.piece-path');
+    path.title = t('pieces.notePath.title');
+    path.querySelector('span').textContent = t('pieces.notePath');
+    const input = path.querySelector('input');
+    input.value = p.notePath;
+    input.addEventListener('change', () => {
+      p.notePath = normaliseNotePath(input.value) || defaultNotePath(p);
+      p.noteCreated = false;
+      savePieces();
+      render();
+    });
+    const remove = row.querySelector('.remove');
+    remove.title = t('pieces.remove.label', { title: p.title });
+    remove.setAttribute('aria-label', remove.title);
+    remove.addEventListener('click', () => {
+      pieces = pieces.filter((x) => x.id !== p.id);
+      savePieces();
+      render();
+    });
+    list.append(row);
+  }
+}
+
+/**
+ * Open a piece's note in Obsidian. With the vault folder set, the server creates a missing note first;
+ * otherwise (or if the server can't be reached) obsidian://new lets Obsidian create it from the template.
+ */
+async function openInObsidian(p) {
+  $('piece-status').textContent = '';
+  const vault = state.vaultName || DEFAULT_VAULT_NAME;
+  if (state.vaultPath) {
+    try {
+      const res = await fetch('/api/obsidian/note', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ vaultPath: state.vaultPath, notePath: p.notePath, composer: p.composer, title: p.title, id: p.id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        Object.assign(p, { notePath: data.notePath, noteCreated: true });
+        savePieces();
+        location.href = obsidianOpenUri(vault, p.notePath);
+        return;
+      }
+      if (data.error === 'not-a-vault') {
+        $('piece-status').textContent = t('pieces.error.notAVault', { path: state.vaultPath });
+        return;
+      }
+    } catch {
+      // Server not reachable: fall through to obsidian://new.
+    }
+  }
+  if (p.noteCreated) {
+    location.href = obsidianOpenUri(vault, p.notePath);
+    return;
+  }
+  p.noteCreated = true;
+  savePieces();
+  location.href = obsidianNewUri(vault, p.notePath, fillTemplate(PIECE_TEMPLATE, p));
+}
+
+$('piece-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const composer = $('piece-composer').value.trim();
+  const title = $('piece-title').value.trim();
+  if (!title) return;
+  const piece = { id: crypto.randomUUID().slice(0, 8), composer, title };
+  piece.notePath = defaultNotePath(piece);
+  pieces.push(piece);
+  savePieces();
+  e.target.reset();
+  $('piece-composer').focus();
+  render();
+});
+$('vault-name').addEventListener('change', (e) => {
+  state.vaultName = e.target.value.trim() || DEFAULT_VAULT_NAME;
+  render();
+});
+$('vault-path').addEventListener('change', (e) => {
+  state.vaultPath = e.target.value.trim();
+  render();
+});
 
 // ---------------------------------------------------------------- progressions
 

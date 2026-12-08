@@ -622,3 +622,49 @@ body.as-resizing { cursor: col-resize; user-select: none; }
   .actions .ask-btn { margin-left: 0; }
 }
 @media (hover: none) { .assistant-fab kbd { display: none; } }
+
+/* ---------------------------------------------------------------- pieces */
+
+.piece-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.piece-form input, .obsidian-settings input, .piece-path input {
+  font: inherit; color: var(--ink);
+  padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel);
+}
+.piece-form input { flex: 1 1 180px; min-width: 0; }
+.piece-form button {
+  border: 1px solid var(--wheel); background: var(--wheel); color: var(--wheel-text);
+  border-radius: 10px; padding: 7px 16px; font-weight: 600;
+}
+.piece-form button:hover { background: var(--wheel-hover); }
+.piece-status { margin: 0 0 8px; font-size: 0.85rem; color: var(--coral); }
+.piece-status:empty { display: none; }
+
+.piece-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.piece-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 10px 36px 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.piece-name { font-weight: 600; }
+.piece-composer { color: var(--ink-soft); font-size: 0.85rem; }
+.piece-path { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; font-size: 0.75rem; color: var(--ink-soft); }
+.piece-path input { flex: 1; min-width: 0; padding: 3px 8px; font-size: 0.75rem; color: var(--ink-soft); }
+.obsidian-link {
+  border: 1px solid var(--accent-deep); color: var(--accent-deep); border-radius: 999px;
+  padding: 4px 12px; font-size: 0.8rem; font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.obsidian-link:hover { background: var(--accent-soft); }
+.piece-row .remove { top: 8px; }
+
+.obsidian-settings { margin-top: 18px; font-size: 0.85rem; color: var(--ink-soft); }
+.obsidian-settings summary { cursor: pointer; }
+.obsidian-settings label { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.obsidian-settings label span { flex: 0 0 110px; }
+.obsidian-settings input { flex: 1; min-width: 0; }
+.obsidian-settings .muted-text { margin: 8px 0 0; }
