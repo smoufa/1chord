@@ -1,4 +1,4 @@
-// Serves the app's static files. Only index.html, css/ and js/ are reachable,
+// Serves the app's static files. Only index.html, css/, js/ and locales/ are reachable,
 // so .env, .git, server code and tests can never be downloaded.
 
 import { readFile } from 'node:fs/promises';
@@ -14,7 +14,7 @@ const MIME = {
   '.ico': 'image/x-icon',
 };
 
-const PUBLIC_DIRS = ['css', 'js'];
+const PUBLIC_DIRS = ['css', 'js', 'locales'];
 
 /** Map a URL path to a file inside `root`, or null if it isn't public. */
 export function resolvePublicPath(root, urlPath) {
