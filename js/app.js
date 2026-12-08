@@ -437,8 +437,13 @@ async function openInObsidian(p) {
         location.href = obsidianOpenUri(vault, p.notePath);
         return;
       }
-      if (data.error === 'not-a-vault') {
-        $('piece-status').textContent = t('pieces.error.notAVault', { path: state.vaultPath });
+      // 404: a server without this API. Anything else is a problem with the settings or the vault: say so.
+      if (res.status !== 404) {
+        const path = state.vaultPath;
+        $('piece-status').textContent =
+          data.error === 'not-a-vault' ? t('pieces.error.notAVault', { path })
+            : data.error === 'vault-path-not-absolute' ? t('pieces.error.vaultPath', { path })
+              : t('pieces.error.create');
         return;
       }
     } catch {

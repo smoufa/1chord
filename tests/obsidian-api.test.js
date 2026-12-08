@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../server/index.js';
 import { createObsidianApi } from '../server/obsidian.js';
@@ -68,7 +68,9 @@ test('refuses folders that are not vaults, unsafe paths and cross-site requests'
     assert.equal(notVault.status, 422);
     assert.deepEqual(await notVault.json(), { error: 'not-a-vault' });
     assert.equal((await s.post({ ...piece, vaultPath: join(s.dir, 'missing') })).status, 422);
-    assert.equal((await s.post({ ...piece, vaultPath: 'relative/path' })).status, 400);
+    const relative = await s.post({ ...piece, vaultPath: 'relative/path' });
+    assert.equal(relative.status, 400);
+    assert.deepEqual(await relative.json(), { error: 'vault-path-not-absolute' });
     for (const notePath of ['../escape.md', 'Pieces/../../escape.md', '/etc/passwd', '']) {
       assert.equal((await s.post({ ...piece, notePath, vaultPath: s.vault })).status, 400, notePath);
     }
@@ -80,6 +82,20 @@ test('refuses folders that are not vaults, unsafe paths and cross-site requests'
     assert.equal((await s.post({ ...piece, vaultPath: s.vault }, { Origin: 'null' })).status, 403);
     await assert.rejects(stat(join(s.vault, piece.notePath)), 'nothing was written');
   } finally {
+    await s.close();
+  }
+});
+
+test('expands ~ in the vault path to the home folder', async () => {
+  const s = await setup();
+  const vault = await mkdtemp(join(homedir(), '.1chord-test-vault-'));
+  try {
+    await mkdir(join(vault, '.obsidian'));
+    const res = await s.post({ ...piece, vaultPath: '~/' + vault.slice(homedir().length + 1) });
+    assert.equal((await res.json()).status, 'created');
+    assert.ok((await stat(join(vault, piece.notePath))).isFile());
+  } finally {
+    await rm(vault, { recursive: true, force: true });
     await s.close();
   }
 });
