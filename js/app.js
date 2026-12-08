@@ -6,6 +6,8 @@ import { INSTRUMENTS, centroid, describeVoicing, findVoicings, positionLabel, vo
 import { renderBox, renderNeck } from './fretboard.js';
 import { createCircle, circleIndex } from './circle.js';
 import { audioNow, playChord, stopAll } from './audio.js';
+import { chordName, parseChord } from './chords.js';
+import { createAssistant } from './assistant.js';
 
 const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'chord-enhancer:settings';
@@ -124,12 +126,13 @@ function render() {
   );
   $('wheel-hint').innerHTML = keyMode
     ? 'Click a chord to choose the key · <kbd>←</kbd><kbd>→</kbd> move around'
-    : '<kbd>←</kbd><kbd>→</kbd> around the circle · <kbd>↑</kbd><kbd>↓</kbd> major/minor · <kbd>1</kbd>–<kbd>9</kbd> enhancements · <kbd>,</kbd><kbd>.</kbd> voicings · <kbd>F</kbd> save · <kbd>U</kbd> instrument';
+    : '<kbd>←</kbd><kbd>→</kbd> around the circle · <kbd>↑</kbd><kbd>↓</kbd> major/minor · <kbd>1</kbd>–<kbd>9</kbd> enhancements · <kbd>,</kbd><kbd>.</kbd> voicings · <kbd>F</kbd> save · <kbd>U</kbd> instrument · <kbd>H</kbd> assistant';
 
   if (state.view === 'explore') renderExplore();
   if (state.view === 'progressions') renderProgressions();
   if (state.view === 'favorites') renderFavorites();
   saveSettings();
+  assistant?.refresh();
 }
 
 function labelFor(tone) {
@@ -419,6 +422,58 @@ function stopProgression(silence = true) {
   highlightStep();
 }
 
+// ---------------------------------------------------------------- assistant
+
+const fretString = (v) => v.frets.map((f) => (f === null ? 'x' : f)).join('-');
+
+/** What the user is looking at, sent with every question. */
+function assistantContext() {
+  const ctx = { instrument: state.inst, view: state.view };
+  if (state.view !== 'progressions') {
+    const t = type();
+    const v = currentVoicing();
+    ctx.chord = chordName(state.root, t);
+    ctx.chordName = t.name;
+    if (v) ctx.voicing = { frets: fretString(v), where: describeVoicing(inst(), v), index: state.vi + 1, count: currentVoicings().length };
+  } else {
+    const p = currentProgression();
+    ctx.progression = {
+      name: p.name,
+      key: `${state.root} ${state.quality}`,
+      romans: p.romans,
+      style: PROGRESSION_STYLES.find((s) => s.id === state.styleId)?.name,
+      rhythm: RHYTHMS.find((r) => r.id === state.rhythm)?.name,
+      tempo: state.tempo,
+      chords: (prog.chords.length ? prog.chords : buildProgression()).map(
+        (c) => chordName(c.root, c.type) + (c.voicing ? ` (${fretString(c.voicing)})` : ''),
+      ),
+    };
+  }
+  return ctx;
+}
+
+/** Open a chord named in an answer (e.g. "F#m9") in Explore and play it. */
+function openChordSymbol(symbol, instId = state.inst, frets = null) {
+  const c = parseChord(symbol);
+  if (!c) return;
+  const root = circleRoot(c.root, c.quality);
+  if (frets) return openVoicing(instId, root, c.quality, c.typeId, frets);
+  Object.assign(state, { root, quality: c.quality, typeId: c.typeId, vi: 0, view: 'explore' });
+  stopProgression();
+  render();
+  strum();
+}
+
+let assistant = null;
+assistant = createAssistant({
+  getContext: assistantContext,
+  openChord: (symbol) => openChordSymbol(symbol),
+  openVoicing: (instId, symbol, frets) => openChordSymbol(symbol, instId, frets),
+  playVoicing: (instId, frets) => playChord(voicingMidi(INSTRUMENTS[instId], { frets }), { inst: instId }),
+});
+$('ask-chord').addEventListener('click', () => assistant.open());
+$('ask-prog').addEventListener('click', () => assistant.open());
+
 // ---------------------------------------------------------------- events
 
 $('switch-inst').addEventListener('click', switchInstrument);
@@ -492,7 +547,7 @@ $('prog-play').addEventListener('click', () => (prog.timer ? stopProgression() :
 document.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const target = e.target instanceof Element ? e.target : document.body;
-  if (target.closest('select, input')) return;
+  if (target.closest('select, input, textarea')) return;
   const k = e.key;
   const idx = circleIndex(state.root, state.quality);
 
@@ -507,6 +562,8 @@ document.addEventListener('keydown', (e) => {
     pickChord(CIRCLE[Math.max(idx, 0)][q], q);
   } else if (k === 'u' || k === 'U') {
     switchInstrument();
+  } else if (k === 'h' || k === 'H') {
+    assistant.toggle();
   } else if (state.view === 'explore') {
     if (k === ' ' && !target.closest('button')) {
       e.preventDefault();

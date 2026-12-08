@@ -127,6 +127,9 @@ const MAJOR_KEY = [
   { roman: 'IV', interval: '4', quality: 'major' },
   { roman: 'V', interval: '5', quality: 'major' },
   { roman: 'vi', interval: '6', quality: 'minor' },
+  // Borrowed from the parallel minor: very common in pop and rock.
+  { roman: '♭VII', interval: 'b7', quality: 'major' },
+  { roman: 'iv', interval: '4', quality: 'minor' },
 ];
 const MINOR_KEY = [
   { roman: 'i', interval: 'R', quality: 'minor' },
@@ -137,6 +140,9 @@ const MINOR_KEY = [
   { roman: '♭VI', interval: 'b6', quality: 'major' },
   { roman: '♭VII', interval: 'b7', quality: 'major' },
 ];
+
+/** Roman numerals usable in each key type (for custom progressions). */
+export const SCALE_DEGREES = { major: MAJOR_KEY.map((d) => d.roman), minor: MINOR_KEY.map((d) => d.roman) };
 
 export const PROGRESSIONS = {
   major: [

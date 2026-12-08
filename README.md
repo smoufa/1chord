@@ -1,14 +1,73 @@
 # 1Chord
 
-A personal practice tool for guitar and ukulele. Pick a chord on the circle of fifths and see richer versions of it (add9, maj7, sus2, m9…) on the fretboard. You can hear each one, save the voicings you like, and try them in common progressions.
+A personal practice tool for guitar and ukulele. Pick a chord on the circle of fifths and see richer versions of it (add9, maj7, sus2, m9…) on the fretboard. You can hear each one, save the voicings you like, try them in common progressions, and ask a built-in assistant about theory and playing.
 
 ## Run it
 
+Needs Node.js 22.9 or newer. There is no build step and nothing to install.
+
 ```bash
-npm start            # or: python3 serve.py
+npm start
 ```
 
-Then open http://localhost:5173. There is no build step and nothing to install.
+Then open http://localhost:5173. The server only listens on your own machine.
+
+## Assistant
+
+Press `H` or click **✦ Ask**. The assistant knows what you have selected (chord, voicing, progression), answers in your language, and looks notes and fingerings up in the app's own chord engine instead of guessing them. Chord names in answers are buttons that open and play the chord; suggested shapes appear as chord diagrams.
+
+### Setup
+
+Copy `.env.example` to `.env` (git-ignored) and add a key:
+
+```bash
+cp .env.example .env
+```
+
+```
+HETZNER_API_KEY=your-token
+```
+
+Restart `npm start`. To test a provider against the real API:
+
+```bash
+npm run check-provider
+```
+
+**With 1Password:** put a secret reference instead of the key in `.env` (in 1Password: open the item → field menu → *Copy Secret Reference*):
+
+```
+HETZNER_API_KEY=op://Private/Hetzner Inference/credential
+```
+
+Then start through the [1Password CLI](https://developer.1password.com/docs/cli/), which fills in the key at launch, so it's never stored in a file:
+
+```bash
+npm run start:1password
+```
+
+`npm run check-provider:1password` does the same for the provider check.
+
+### Providers
+
+| Provider | `.env` settings | Notes |
+| --- | --- | --- |
+| Hetzner Inference (default) | `HETZNER_API_KEY`, optional `HETZNER_MODEL`, `HETZNER_BASE_URL` | [Docs](https://experiments.hetzner.com/docs/inference). Free while experimental; 10 requests/min per key |
+| Any OpenAI-compatible API | `OPENAI_COMPAT_BASE_URL`, optional `OPENAI_COMPAT_API_KEY`, `OPENAI_COMPAT_MODEL`, `OPENAI_COMPAT_NAME` | OpenAI, Ollama (`http://localhost:11434/v1`), LM Studio, vLLM… |
+| Offline demo | `ASSISTANT_ENABLE_MOCK=1` | Canned answers, for trying the UI without an API |
+
+`ASSISTANT_PROVIDER` picks the default; you can also switch provider and model in the panel (⚙).
+
+**Adding a provider:** add a factory to `server/providers/index.js`. For OpenAI-compatible APIs that's a new `OpenAICompatibleProvider` preset; for anything else, implement the interface documented at the top of `server/providers/openai-compatible.js` (`listModels()` and a streaming `chat()` that yields `text`, `reasoning`, `tool_calls` and `done` events).
+
+### How an answer is made
+
+1. The panel sends your question, the conversation and a snapshot of what you see to `POST /api/assistant/chat`.
+2. The server builds the system prompt (scope, answer style, your current chord with notes and shapes computed by the app).
+3. The model may call tools (`chord_info`, `find_voicings`, `key_chords`, `build_progression`); the server runs them with the app's engine and sends the results back. At most 4 model requests per answer, paced to the provider's rate limit.
+4. Text, tool activity and diagrams stream back to the panel as Server-Sent Events.
+
+If a provider rejects tool calling, the assistant switches to prompt-only mode automatically. The API key stays on the server and is never sent to the browser. Conversation history is stored in your browser only.
 
 ## Tests
 
@@ -22,13 +81,19 @@ npm test
 | --- | --- |
 | `js/theory.js` | Note spelling, chord types (with the short descriptions), the circle, keys and progressions |
 | `js/voicings.js` | Searches the fretboard for voicings, checks that a hand can play them (finger order, stretch, barre placement, no crossed fingers) and ranks them by ease and sound. Upper-string voicings may be inversions; on the low E/A strings the bass is always the root. Also does voice leading for progressions |
+| `js/chords.js` | Parses chord symbols (`F#add9`, `Bbm7`, `CM7`, German `H7`…) into the app's chord types |
 | `js/fretboard.js` | SVG neck diagram and compact chord boxes |
 | `js/circle.js` | SVG circle of fifths |
 | `js/audio.js` | Plucked-string synth: Karplus–Strong strings with two polarizations, pick-position filtering, body resonance and a small room; humanized strums |
+| `js/assistant.js`, `js/markdown.js` | Assistant panel and a safe Markdown renderer for answers |
 | `js/app.js` | UI state, views and keyboard shortcuts. Settings and favorites are saved in `localStorage` |
+| `server/index.js`, `server/static.js` | Local server: the app (only `index.html`, `css/`, `js/` are served, never cached) and the API |
+| `server/assistant.js`, `server/conversation.js` | Assistant API, tool loop, rate limiting |
+| `server/prompt.js`, `server/tools.js` | System prompt and the music tools |
+| `server/providers/` | Pluggable LLM providers |
 
 To add a chord type, add an entry to `CHORD_TYPES` in `js/theory.js`. Voicings for it are generated automatically.
 
 ## Keyboard
 
-`←` `→` move around the circle · `↑` `↓` switch between major and minor · `1`–`9` enhancements · `,` `.` voicings · `Space` strum · `A` arpeggio · `C` compare with the plain chord · `F` save · `U` switch instrument
+`←` `→` move around the circle · `↑` `↓` switch between major and minor · `1`–`9` enhancements · `,` `.` voicings · `Space` strum · `A` arpeggio · `C` compare with the plain chord · `F` save · `U` switch instrument · `H` assistant · `Esc` close the assistant / stop an answer
