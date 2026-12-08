@@ -176,13 +176,14 @@ h1 {
   gap: clamp(20px, 3vw, 44px);
   align-items: start;
 }
-/* Stack when the page itself is narrow, e.g. on a small window or next to a wide assistant panel. */
+.wheel-col { position: sticky; top: 16px; }
+/* Stack when the page itself is narrow, e.g. on a small window or next to a wide assistant panel.
+   Must come after the base .wheel-col rule so the stacked circle drops out of sticky positioning. */
 @container page (max-width: 780px) {
   .layout { grid-template-columns: 1fr; }
   .wheel-col { max-width: 320px; margin: 0 auto; position: static; }
 }
 
-.wheel-col { position: sticky; top: 16px; }
 .wheel { width: 100%; height: auto; display: block; user-select: none; }
 .wheel-hint { text-align: center; font-size: 0.78rem; color: var(--ink-soft); line-height: 2; margin: 10px 0 0; }
 
