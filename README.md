@@ -69,6 +69,14 @@ npm run start:1password
 
 If a provider rejects tool calling, the assistant switches to prompt-only mode automatically. The API key stays on the server and is never sent to the browser. Conversation history is stored in your browser only.
 
+## Pieces and Obsidian
+
+The **Pieces** tab lists what you're learning: songs, classical works, studies. Each piece has a note in an [Obsidian](https://obsidian.md) vault for its tabs, sheet music, videos and links; 1Chord only links to it.
+
+- Notes live at `Pieces/<Composer> - <Title>/<Composer> - <Title>.md`, with a `media/` folder next to them. Characters that Windows, macOS or Obsidian links can't take are dropped from the names. The path is saved per piece and can be edited.
+- **Open in Obsidian** opens `obsidian://open?vault=<vault>&file=<path>`. Set the vault name under *Obsidian settings* (default `Gitarre`).
+- If you also set the vault's folder, the server creates a missing note itself, from the vault's `Templates/Piece.md` with `app_id` filled in. Without it, 1Chord uses `obsidian://new` and Obsidian creates the note.
+
 ## Languages
 
 The app starts in the browser's language when it has it, otherwise in British English. **EN | DE** at the top right switches the language, and the choice is remembered in the browser. `?lang=de-DE` in the URL forces a language for one visit. The assistant answers in the app's language unless you write to it in another one.
@@ -114,12 +122,14 @@ npm test
 | `js/circle.js` | SVG circle of fifths |
 | `js/audio.js` | Plucked-string synth: Karplus–Strong strings with two polarizations, pick-position filtering, body resonance and a small room; humanized strums |
 | `js/assistant.js`, `js/markdown.js` | Assistant panel and a safe Markdown renderer for answers |
-| `js/app.js` | UI state, views and keyboard shortcuts. Settings and favorites are saved in `localStorage` |
+| `js/app.js` | UI state, views and keyboard shortcuts. Settings, favorites and pieces are saved in `localStorage` |
+| `js/pieces.js` | Pieces and their Obsidian notes: file-name cleaning, the note path convention, the note template and `obsidian://` links (shared with the server) |
 | `js/i18n.js`, `js/locale.js` | ICU MessageFormat subset and translators (shared with the server and tooling); picking and loading the language in the browser |
 | `server/index.js`, `server/static.js` | Local server: the app (only `index.html`, `css/`, `js/`, `locales/` are served, never cached) and the API |
 | `server/assistant.js`, `server/conversation.js` | Assistant API, tool loop, rate limiting |
 | `server/prompt.js`, `server/tools.js` | System prompt and the music tools |
 | `server/providers/` | Pluggable LLM providers |
+| `server/obsidian.js` | `POST /api/obsidian/note`: creates a missing piece note (folder, `media/`, note from the vault's `Templates/Piece.md`) in a local vault |
 | `server/i18n.js` | English text for the model: tool results and the prompt stay English in every app language |
 | `scripts/i18n.mjs` | Translation tooling: `check`, `todo`, `stamp` |
 
