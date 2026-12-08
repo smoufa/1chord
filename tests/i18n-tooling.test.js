@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analyse, compareShapes, hash, notesFor, stamp, todo, usedKeys } from '../scripts/i18n.mjs';
+import { analyse, compareShapes, hash, loadProject, notesFor, stamp, todo, usedKeys } from '../scripts/i18n.mjs';
 import { messageShape, parseMessage } from '../js/i18n.js';
 
 // A small in-memory project: same shape as loadProject() returns.
@@ -94,4 +94,13 @@ test('stamp skips broken translations, keeps stale ones unless told, drops remov
   assert.deepEqual(r1['de-DE'], { stamped: 1, kept: 0, removed: 1 }, 'only a.one: a.two is invalid, a.three is stale');
   const r2 = stamp(p, { write: false, keep: ['a.three'] });
   assert.deepEqual(r2['de-DE'], { stamped: 1, kept: 1, removed: 1 });
+});
+
+test('the app: every key used in code exists, every locale is complete and valid', () => {
+  const errors = analyse(loadProject()).filter((i) => i.level === 'error');
+  assert.deepEqual(
+    errors.map((i) => `${i.locale} ${i.key}: ${i.message}`),
+    [],
+    'run `npm run i18n:check` for details and `/translate` (or npm run i18n:todo) to fix translations',
+  );
 });

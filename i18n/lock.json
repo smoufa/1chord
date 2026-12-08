@@ -1,0 +1,700 @@
+{
+  "de-DE": {
+    "app.tagline": {
+      "en": "Pick a chord and learn new ways to make it sound more beautiful",
+      "hash": "25f3e13090b0"
+    },
+    "app.language": {
+      "en": "Language",
+      "hash": "f2a1cc71fa59"
+    },
+    "instrument.guitar": {
+      "en": "Guitar",
+      "hash": "744f57f63879"
+    },
+    "instrument.ukulele": {
+      "en": "Ukulele",
+      "hash": "46f71fa04f1a"
+    },
+    "instrument.switch": {
+      "en": "Switch instrument (U)",
+      "hash": "0279be4392d5"
+    },
+    "nav.explore": {
+      "en": "Explore",
+      "hash": "5e22d3ddd13b"
+    },
+    "nav.progressions": {
+      "en": "Progressions",
+      "hash": "2be21689da55"
+    },
+    "nav.favorites": {
+      "en": "Favourites",
+      "hash": "b4f83e2e6b86"
+    },
+    "key.space": {
+      "en": "Space",
+      "hash": "5fdd9c508518"
+    },
+    "key.name": {
+      "en": "{root} {quality, select, major {major} minor {minor} other {}}",
+      "hash": "fec5179220cb"
+    },
+    "explore.ask": {
+      "en": "Ask",
+      "hash": "7404f1ddd807"
+    },
+    "explore.ask.title": {
+      "en": "Ask the assistant about this chord (H)",
+      "hash": "b0f2555c9507"
+    },
+    "explore.save.title": {
+      "en": "Save this voicing (F)",
+      "hash": "9e6d17ea2501"
+    },
+    "explore.prevVoicing": {
+      "en": "Previous voicing",
+      "hash": "65677c082c95"
+    },
+    "explore.prevVoicing.title": {
+      "en": "Previous voicing (,)",
+      "hash": "553309d13b78"
+    },
+    "explore.nextVoicing": {
+      "en": "Next voicing",
+      "hash": "d569c7f7ba68"
+    },
+    "explore.nextVoicing.title": {
+      "en": "Next voicing (.)",
+      "hash": "7eee783ea030"
+    },
+    "explore.dotLabels": {
+      "en": "Dot labels",
+      "hash": "6291d7de59cb"
+    },
+    "explore.dotLabels.intervals": {
+      "en": "Intervals",
+      "hash": "45b31f5996f8"
+    },
+    "explore.dotLabels.notes": {
+      "en": "Notes",
+      "hash": "6346b762f111"
+    },
+    "explore.strum": {
+      "en": "Strum",
+      "hash": "b4a86f312faa"
+    },
+    "explore.arpeggio": {
+      "en": "Arpeggio",
+      "hash": "34f23a1c8a0e"
+    },
+    "explore.enhancements": {
+      "en": "Enhancements",
+      "hash": "16dd474303f2"
+    },
+    "explore.voicingOf": {
+      "en": "{index} of {count} · {where}",
+      "hash": "b88d055fb96e"
+    },
+    "explore.noVoicing": {
+      "en": "No playable voicing found",
+      "hash": "b8cea56e1873"
+    },
+    "explore.compare": {
+      "en": "Compare with {chord}",
+      "hash": "22299be5498e"
+    },
+    "explore.leftOut": {
+      "en": "{interval} · left out",
+      "hash": "56d8ae38443b"
+    },
+    "explore.leftOut.title": {
+      "en": "This voicing leaves this note out (it is optional)",
+      "hash": "b6bd6feb01f1"
+    },
+    "legend.root": {
+      "en": "Root",
+      "hash": "eb6842bdb12d"
+    },
+    "legend.enhancement": {
+      "en": "Enhancement",
+      "hash": "818678a7b599"
+    },
+    "legend.chordTone": {
+      "en": "Chord tone",
+      "hash": "5ca51ee8c638"
+    },
+    "interval.root": {
+      "en": "R",
+      "hash": "6b86b273ff34"
+    },
+    "voicing.position": {
+      "en": "{fret, selectordinal, =0 {Open position} one {#st fret} two {#nd fret} few {#rd fret} other {#th fret}}",
+      "hash": "1721b711f81b"
+    },
+    "voicing.bass": {
+      "en": "{degree, select, 2 {2nd} 3 {3rd} 4 {4th} 5 {5th} 6 {6th} 7 {7th} 9 {9th} 11 {11th} sharp11 {♯11} other {{degree}}} in bass",
+      "hash": "1b6f4d5e445f"
+    },
+    "circle.label": {
+      "en": "Circle of fifths",
+      "hash": "e2e27fb78fa4"
+    },
+    "circle.hub": {
+      "en": "{quality, select, major {MAJOR} minor {MINOR} other {}}{mode, select, key { KEY} other {}}",
+      "hash": "4b8ad692127b"
+    },
+    "hint.pickKey": {
+      "en": "Click a chord to choose the key",
+      "hash": "cf57c397d157"
+    },
+    "hint.moveAround": {
+      "en": "move around",
+      "hash": "ae4c5ea9de4b"
+    },
+    "hint.aroundCircle": {
+      "en": "around the circle",
+      "hash": "86224ff0900e"
+    },
+    "hint.majorMinor": {
+      "en": "major/minor",
+      "hash": "5fe29235505e"
+    },
+    "hint.enhancements": {
+      "en": "enhancements",
+      "hash": "16dd474303f2"
+    },
+    "hint.voicings": {
+      "en": "voicings",
+      "hash": "75d53661510c"
+    },
+    "hint.save": {
+      "en": "save",
+      "hash": "899da8912848"
+    },
+    "hint.instrument": {
+      "en": "instrument",
+      "hash": "6fdf3c9bc618"
+    },
+    "hint.assistant": {
+      "en": "assistant",
+      "hash": "f49464f500c6"
+    },
+    "common.play": {
+      "en": "Play",
+      "hash": "9551b722d7f8"
+    },
+    "common.open": {
+      "en": "Open",
+      "hash": "bc385a30b537"
+    },
+    "progressions.intro": {
+      "en": "Pick a key on the circle. Voicings are chosen to stay close together on the neck.",
+      "hash": "9746de4b8b7e"
+    },
+    "progressions.progression": {
+      "en": "Progression",
+      "hash": "2d88ae77a48c"
+    },
+    "progressions.style": {
+      "en": "Style",
+      "hash": "5646ff0fd65f"
+    },
+    "progressions.rhythm": {
+      "en": "Rhythm",
+      "hash": "702b322d9171"
+    },
+    "progressions.tempo": {
+      "en": "Tempo",
+      "hash": "214b5b846cf3"
+    },
+    "progressions.loop": {
+      "en": "Loop",
+      "hash": "e0ef009b5456"
+    },
+    "progressions.key": {
+      "en": "Key of {key}",
+      "hash": "f0891138f946"
+    },
+    "progressions.bpm": {
+      "en": "{tempo} bpm",
+      "hash": "65b085016433"
+    },
+    "progressions.play": {
+      "en": "Play",
+      "hash": "9551b722d7f8"
+    },
+    "progressions.stop": {
+      "en": "Stop",
+      "hash": "268829685bf7"
+    },
+    "progressions.openInExplore": {
+      "en": "Open in Explore",
+      "hash": "80ae00bc45c6"
+    },
+    "progressions.ask": {
+      "en": "Ask about it",
+      "hash": "d72be8ca1b3d"
+    },
+    "progressions.ask.title": {
+      "en": "Ask the assistant about this progression (H)",
+      "hash": "d480b789f0f7"
+    },
+    "favorites.title": {
+      "en": "Your saved voicings",
+      "hash": "42e40544cfff"
+    },
+    "favorites.intro": {
+      "en": "Tap ☆ in Explore to keep a voicing here. Saved in this browser.",
+      "hash": "bdec56994092"
+    },
+    "favorites.empty": {
+      "en": "Nothing saved yet. Find a voicing you love in Explore and tap ☆.",
+      "hash": "8b7cab3e4446"
+    },
+    "favorites.remove": {
+      "en": "Remove",
+      "hash": "3828375a2d45"
+    },
+    "favorites.remove.label": {
+      "en": "Remove from favourites",
+      "hash": "f3bee05dc046"
+    },
+    "rhythm.ballad.name": {
+      "en": "Ballad (one strum per bar)",
+      "hash": "6dcd3cef0fc3"
+    },
+    "rhythm.folk.name": {
+      "en": "Folk (D · D U · U D U)",
+      "hash": "d1f79a6e6237"
+    },
+    "rhythm.pop.name": {
+      "en": "Steady (D D D D)",
+      "hash": "c4c8a1fe81a4"
+    },
+    "rhythm.picking.name": {
+      "en": "Fingerpicking (eighths)",
+      "hash": "d3ecbd039d6b"
+    },
+    "chordType.major.maj.name": {
+      "en": "Major",
+      "hash": "02fcad35973e"
+    },
+    "chordType.major.maj.blurb": {
+      "en": "The plain triad: bright, stable, home. Every enhancement below starts from here.",
+      "hash": "772118cf72c4"
+    },
+    "chordType.major.add9.name": {
+      "en": "Add 9",
+      "hash": "be27f3b26b4e"
+    },
+    "chordType.major.add9.blurb": {
+      "en": "Adds the 9th (the 2nd, an octave up). Same chord with extra shimmer. A pop and worship favourite.",
+      "hash": "6af6f20695ab"
+    },
+    "chordType.major.sus2.name": {
+      "en": "Sus 2",
+      "hash": "10e7ce29b9a7"
+    },
+    "chordType.major.sus2.blurb": {
+      "en": "Swaps the 3rd for the 2nd: open and airy, neither happy nor sad.",
+      "hash": "08058a33d075"
+    },
+    "chordType.major.sus4.name": {
+      "en": "Sus 4",
+      "hash": "5f62e1fc2358"
+    },
+    "chordType.major.sus4.blurb": {
+      "en": "Swaps the 3rd for the 4th: tension that wants to fall back to the plain chord. Try sus4 → major.",
+      "hash": "84c6ba0e5e7b"
+    },
+    "chordType.major.6.name": {
+      "en": "Six",
+      "hash": "166415543a78"
+    },
+    "chordType.major.6.blurb": {
+      "en": "Adds the 6th: sweet and vintage, a little jazzy. Lovely as a final chord.",
+      "hash": "a6fdc5c684d5"
+    },
+    "chordType.major.maj7.name": {
+      "en": "Major 7",
+      "hash": "1c645aacd93e"
+    },
+    "chordType.major.maj7.blurb": {
+      "en": "Adds the major 7th, a half step below the root: dreamy, lush, bittersweet.",
+      "hash": "97afea6165cf"
+    },
+    "chordType.major.69.name": {
+      "en": "Six-Nine",
+      "hash": "109006f5263c"
+    },
+    "chordType.major.69.blurb": {
+      "en": "Both the 6th and the 9th: wide open and warm. The classic bossa nova ending.",
+      "hash": "e7dd1cb9e6e7"
+    },
+    "chordType.major.maj9.name": {
+      "en": "Major 9",
+      "hash": "2428990fce47"
+    },
+    "chordType.major.maj9.blurb": {
+      "en": "Major 7th plus the 9th: the lushest major sound. Neo-soul in one chord.",
+      "hash": "a4a9651f3f3b"
+    },
+    "chordType.major.maj7#11.name": {
+      "en": "Lydian",
+      "hash": "f7902debc2fc"
+    },
+    "chordType.major.maj7#11.blurb": {
+      "en": "Major 7th with a raised 11th: floating, cinematic, slightly mysterious.",
+      "hash": "a62ef4084033"
+    },
+    "chordType.major.7.name": {
+      "en": "Dominant 7",
+      "hash": "fc9f2ea59d5b"
+    },
+    "chordType.major.7.blurb": {
+      "en": "Adds the flat 7th: bluesy, restless, and pulls strongly to the chord a fifth below.",
+      "hash": "44c058235cd4"
+    },
+    "chordType.major.9.name": {
+      "en": "Dominant 9",
+      "hash": "70bde27ca693"
+    },
+    "chordType.major.9.blurb": {
+      "en": "A dominant 7th with the 9th on top: funky and soulful.",
+      "hash": "f431d9575b8a"
+    },
+    "chordType.minor.m.name": {
+      "en": "Minor",
+      "hash": "60f64a3ccd38"
+    },
+    "chordType.minor.m.blurb": {
+      "en": "The plain minor triad: dark, tender, serious. Every enhancement below starts from here.",
+      "hash": "aa5556b1958f"
+    },
+    "chordType.minor.madd9.name": {
+      "en": "Minor add 9",
+      "hash": "fad70e67a281"
+    },
+    "chordType.minor.madd9.blurb": {
+      "en": "The 9th rubs against the minor 3rd, a half step apart. Haunting and cinematic.",
+      "hash": "f20a13074af5"
+    },
+    "chordType.minor.m7.name": {
+      "en": "Minor 7",
+      "hash": "5b352571f0ad"
+    },
+    "chordType.minor.m7.blurb": {
+      "en": "Adds the flat 7th: softens the minor chord into something mellow and relaxed.",
+      "hash": "37081bb90fa7"
+    },
+    "chordType.minor.m9.name": {
+      "en": "Minor 9",
+      "hash": "14e164179e11"
+    },
+    "chordType.minor.m9.blurb": {
+      "en": "Minor 7th plus the 9th: smooth, moody, R&B. One of the most beautiful chords there is.",
+      "hash": "661113357e8d"
+    },
+    "chordType.minor.m11.name": {
+      "en": "Minor 11",
+      "hash": "a0d2e80c9fe9"
+    },
+    "chordType.minor.m11.blurb": {
+      "en": "Stacks the 11th on a minor 7th: open, modal, spacious. Think Dorian grooves.",
+      "hash": "2efbd5a6ede9"
+    },
+    "chordType.minor.m6.name": {
+      "en": "Minor 6",
+      "hash": "09966df6238d"
+    },
+    "chordType.minor.m6.blurb": {
+      "en": "Minor with a major 6th: dark and elegant, a gypsy jazz and film noir sound.",
+      "hash": "eb0b9c5d21a0"
+    },
+    "chordType.minor.sus2.name": {
+      "en": "Sus 2",
+      "hash": "10e7ce29b9a7"
+    },
+    "chordType.minor.sus2.blurb": {
+      "en": "Drops the minor 3rd for the 2nd: the sadness lifts into something open and ambiguous.",
+      "hash": "c144acf519f9"
+    },
+    "chordType.minor.sus4.name": {
+      "en": "Sus 4",
+      "hash": "5f62e1fc2358"
+    },
+    "chordType.minor.sus4.blurb": {
+      "en": "Drops the 3rd for the 4th: suspended tension. Try sus4 → minor for a sighing resolution.",
+      "hash": "97f88b09f641"
+    },
+    "progression.pop.name": {
+      "en": "Pop anthem",
+      "hash": "8acf1ff6e366"
+    },
+    "progression.50s.name": {
+      "en": "’50s doo-wop",
+      "hash": "c0943f12557e"
+    },
+    "progression.ii-V-I.name": {
+      "en": "Jazz ii–V–I",
+      "hash": "8a3ef20c2546"
+    },
+    "progression.sad.name": {
+      "en": "Sensitive",
+      "hash": "cdfcf7cdfc82"
+    },
+    "progression.folk.name": {
+      "en": "Folk / campfire",
+      "hash": "d858cc47d075"
+    },
+    "progression.soul.name": {
+      "en": "Neo-soul drift",
+      "hash": "df8793cf6f72"
+    },
+    "progression.epic.name": {
+      "en": "Epic minor",
+      "hash": "dceeaea62b8b"
+    },
+    "progression.andalusian.name": {
+      "en": "Andalusian cadence",
+      "hash": "8a9f7a605df6"
+    },
+    "progression.aeolian.name": {
+      "en": "Aeolian loop",
+      "hash": "15bc2f905908"
+    },
+    "progression.minor-blues.name": {
+      "en": "Minor turnaround",
+      "hash": "83ce464fb9f6"
+    },
+    "progression.dorian.name": {
+      "en": "Moody drift",
+      "hash": "72bdd8ffa1be"
+    },
+    "progressionStyle.plain.name": {
+      "en": "Plain",
+      "hash": "f3252da56b32"
+    },
+    "progressionStyle.sweet.name": {
+      "en": "Sweet (add9 / m7)",
+      "hash": "f09e9bcda5af"
+    },
+    "progressionStyle.jazzy.name": {
+      "en": "Jazzy (7ths & 9ths)",
+      "hash": "b08c6572cb86"
+    },
+    "progressionStyle.dreamy.name": {
+      "en": "Dreamy (maj9 / m11)",
+      "hash": "e3e3895b0e11"
+    },
+    "assistant.label": {
+      "en": "Music assistant",
+      "hash": "026f15b3694b"
+    },
+    "assistant.title": {
+      "en": "Assistant",
+      "hash": "f49464f500c6"
+    },
+    "assistant.resize.label": {
+      "en": "Resize assistant (drag, or use arrow keys; double-click to reset)",
+      "hash": "2ac796eaa3af"
+    },
+    "assistant.resize.title": {
+      "en": "Drag to resize · double-click to reset",
+      "hash": "b822b6ea34df"
+    },
+    "assistant.settings": {
+      "en": "Provider and model",
+      "hash": "4f4bc4324679"
+    },
+    "assistant.provider": {
+      "en": "Provider",
+      "hash": "9080a78b3e99"
+    },
+    "assistant.model": {
+      "en": "Model",
+      "hash": "ff461e69984d"
+    },
+    "assistant.newConversation": {
+      "en": "New conversation",
+      "hash": "141b8abdcc4b"
+    },
+    "assistant.close": {
+      "en": "Close assistant",
+      "hash": "dfbc8a891a6e"
+    },
+    "assistant.close.title": {
+      "en": "Close (Esc)",
+      "hash": "243cea11c1bf"
+    },
+    "assistant.placeholder": {
+      "en": "Ask about chords, theory or technique…",
+      "hash": "83832708f6b9"
+    },
+    "assistant.question": {
+      "en": "Your question",
+      "hash": "0a5e149582e5"
+    },
+    "assistant.send": {
+      "en": "Send",
+      "hash": "079bef4e232f"
+    },
+    "assistant.send.title": {
+      "en": "Send (Enter)",
+      "hash": "8bf14e9e2c3b"
+    },
+    "assistant.stop": {
+      "en": "Stop",
+      "hash": "268829685bf7"
+    },
+    "assistant.about": {
+      "en": "About",
+      "hash": "91e1f3ff65df"
+    },
+    "assistant.about.general": {
+      "en": "General question",
+      "hash": "f5b32c3d86c8"
+    },
+    "assistant.about.voicing": {
+      "en": "{chord} · voicing {index} of {count}",
+      "hash": "9e6ed912443a"
+    },
+    "assistant.about.progression": {
+      "en": "{name} in {key}",
+      "hash": "bc9dad0cadd8"
+    },
+    "assistant.intro": {
+      "en": "Ask me about chords, harmony, theory or playing technique. I know what you have selected in the app, and I look shapes up in the app’s chord engine instead of guessing. Chord names in my answers are buttons: click to see and hear them.",
+      "hash": "6ca8f80ea790"
+    },
+    "assistant.unreachable": {
+      "en": "The assistant API is not reachable. Start the app with `npm start`.",
+      "hash": "8a443d661510"
+    },
+    "assistant.notSetUp": {
+      "en": "**{name} is not set up yet.**",
+      "hash": "5f131ae8d9b5"
+    },
+    "assistant.provider.notSetUp": {
+      "en": "{name} (not set up)",
+      "hash": "af21fc56ead1"
+    },
+    "assistant.waiting": {
+      "en": "Waiting {seconds} s for the rate limit…",
+      "hash": "ec3677adcf16"
+    },
+    "assistant.thinking": {
+      "en": "Thinking…",
+      "hash": "af9578d24a21"
+    },
+    "assistant.thoughtProcess": {
+      "en": "Thought process",
+      "hash": "0e84fcd57a32"
+    },
+    "assistant.stopped": {
+      "en": "Stopped.",
+      "hash": "198d45ffa9f2"
+    },
+    "assistant.playAll": {
+      "en": "Play all",
+      "hash": "6e52d4a9a554"
+    },
+    "assistant.retry": {
+      "en": "Try again",
+      "hash": "948643cb59e8"
+    },
+    "assistant.foot": {
+      "en": "{provider} · {model} · answers can be wrong",
+      "hash": "181d43a30d52"
+    },
+    "assistant.error.generic": {
+      "en": "Something went wrong.",
+      "hash": "4b9b280294c0"
+    },
+    "assistant.error.empty": {
+      "en": "No answer came back. Try again.",
+      "hash": "399d4e4c4740"
+    },
+    "assistant.error.rateLimited": {
+      "en": "The provider’s rate limit was reached. Try again in a minute.",
+      "hash": "678be2f3284c"
+    },
+    "assistant.error.rateLimitedIn": {
+      "en": "The provider’s rate limit was reached. Try again in about {seconds} s.",
+      "hash": "43762167d682"
+    },
+    "assistant.error.timeout": {
+      "en": "The provider did not answer in time. Try again.",
+      "hash": "b35af2d8284f"
+    },
+    "assistant.error.network": {
+      "en": "Could not reach the provider. Check your connection and try again.",
+      "hash": "4a158a79ba88"
+    },
+    "assistant.error.checkKey": {
+      "en": "Check the API key in .env.",
+      "hash": "66869a19148a"
+    },
+    "assistant.tool.chord_info": {
+      "en": "Looked up the notes of {chord}",
+      "hash": "f43b429a3d6d"
+    },
+    "assistant.tool.find_voicings": {
+      "en": "Found shapes for {chord}{instrument, select, guitar { on guitar} ukulele { on ukulele} other {}}",
+      "hash": "3928bea2b084"
+    },
+    "assistant.tool.key_chords": {
+      "en": "Listed the chords in {key}",
+      "hash": "aab988322d5e"
+    },
+    "assistant.tool.build_progression": {
+      "en": "Built a progression in {key}",
+      "hash": "9f425f132319"
+    },
+    "assistant.suggest.whyProgression": {
+      "en": "Why does this {key} progression work?",
+      "hash": "c169781c3092"
+    },
+    "assistant.suggest.scale": {
+      "en": "Which scale can I improvise with over this {key} progression?",
+      "hash": "1a84427374f4"
+    },
+    "assistant.suggest.moreInteresting": {
+      "en": "Make this {key} progression sound more interesting",
+      "hash": "34707147c2a9"
+    },
+    "assistant.suggest.strumming": {
+      "en": "Give me a strumming tip for this rhythm",
+      "hash": "e25942dc5913"
+    },
+    "assistant.suggest.whySound": {
+      "en": "Why does {chord} sound the way it does?",
+      "hash": "3f38afaab089"
+    },
+    "assistant.suggest.goesWith": {
+      "en": "Which chords go well with {chord}?",
+      "hash": "8cdba6bb048c"
+    },
+    "assistant.suggest.playCleanly": {
+      "en": "How do I play this voicing cleanly?",
+      "hash": "13809e94da40"
+    },
+    "assistant.suggest.easier": {
+      "en": "Show me easier ways to play {chord}",
+      "hash": "96838911eeda"
+    },
+    "assistant.suggest.circle": {
+      "en": "Explain the circle of fifths simply",
+      "hash": "b82040845d16"
+    },
+    "assistant.suggest.practise": {
+      "en": "What should I practise today?",
+      "hash": "9e254a9e4b7e"
+    },
+    "assistant.suggest.richer": {
+      "en": "How do I make chords sound richer?",
+      "hash": "4c6923b42cee"
+    }
+  }
+}
