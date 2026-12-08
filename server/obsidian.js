@@ -1,20 +1,41 @@
 // HTTP route that creates a piece's note in an Obsidian vault on this machine:
-//   POST /api/obsidian/note  { vaultPath, notePath, composer, title, id }
+//   POST /api/obsidian/note  { vault, notePath, composer, title, id }
+//     vault is a vault *name*. The folder comes from Obsidian's own list of vaults (obsidian.json),
+//     so the browser can never choose where files are written.
 //     → 200 { status: "exists" | "created", notePath }   notePath as cleaned by normaliseNotePath
-//     → 400 bad request · 415 not JSON · 403 other origin · 422 { error: "not-a-vault" }
+//     → 422 { error: "vault-not-found" } · 400 bad request · 415 not JSON · 403 other origin
 //
 // Creates the note's folder, a media/ folder next to it and the note, filled from the vault's
-// Templates/Piece.md (or the built-in copy in js/pieces.js). Never overwrites a note and only
-// writes into a folder that has an .obsidian/ folder, i.e. a vault.
+// Templates/Piece.md (or the built-in copy in js/pieces.js). Never overwrites a note.
 
-import { mkdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
-import { dirname, isAbsolute, join, sep } from 'node:path';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { basename, dirname, join, sep } from 'node:path';
 import { PIECE_TEMPLATE, TEMPLATE_PATH, fillTemplate, normaliseNotePath } from '../js/pieces.js';
 
 const MAX_BODY = 16 * 1024;
 const MAX_FIELD = 500;
 
-export function createObsidianApi() {
+/** Where Obsidian keeps its list of vaults on this platform. */
+export function obsidianConfigPath(env = process.env, platform = process.platform) {
+  if (platform === 'darwin') return join(homedir(), 'Library/Application Support/obsidian/obsidian.json');
+  if (platform === 'win32') return join(env.APPDATA || join(homedir(), 'AppData/Roaming'), 'obsidian/obsidian.json');
+  return join(env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'obsidian/obsidian.json');
+}
+
+/** Folder of the vault called `name` (Obsidian names a vault after its folder), or null. */
+export async function findVault(name, configPath) {
+  let config;
+  try {
+    config = JSON.parse(await readFile(configPath, 'utf8'));
+  } catch {
+    return null;
+  }
+  const match = Object.values(config?.vaults || {}).find((v) => typeof v?.path === 'string' && basename(v.path) === name);
+  return match && (await isDir(join(match.path, '.obsidian'))) ? match.path : null;
+}
+
+export function createObsidianApi({ configPath = obsidianConfigPath() } = {}) {
   const routes = {
     'POST /api/obsidian/note': async (req, res) => {
       // A JSON content type makes cross-site requests need a CORS preflight, which this server never grants.
@@ -27,14 +48,14 @@ export function createObsidianApi() {
       } catch (err) {
         return json(res, 400, { error: err.message === 'too large' ? 'Request too large' : 'Invalid JSON' });
       }
-      const { vaultPath, composer = '', title = '', id = '' } = body || {};
-      if (typeof vaultPath !== 'string' || !isAbsolute(vaultPath)) return json(res, 400, { error: 'vaultPath must be an absolute path' });
+      const { vault: name, composer = '', title = '', id = '' } = body || {};
+      if (typeof name !== 'string' || !name || name.length > MAX_FIELD) return json(res, 400, { error: 'Invalid vault' });
       if (![composer, title, id].every((v) => typeof v === 'string' && v.length <= MAX_FIELD)) return json(res, 400, { error: 'Invalid piece' });
       const notePath = normaliseNotePath(body.notePath);
       if (!notePath) return json(res, 400, { error: 'Invalid notePath' });
 
-      const vault = await realpath(vaultPath).catch(() => null);
-      if (!vault || !(await isDir(join(vault, '.obsidian')))) return json(res, 422, { error: 'not-a-vault' });
+      const vault = await findVault(name, configPath);
+      if (!vault) return json(res, 422, { error: 'vault-not-found' });
       const file = join(vault, ...notePath.split('/'));
       if (!file.startsWith(vault + sep)) return json(res, 400, { error: 'Invalid notePath' });
 

@@ -75,7 +75,7 @@ The **Pieces** tab lists what you're learning: songs, classical works, studies. 
 
 - Notes live at `Pieces/<Composer> - <Title>/<Composer> - <Title>.md`, with a `media/` folder next to them. Characters that Windows, macOS or Obsidian links can't take are dropped from the names. The path is saved per piece and can be edited.
 - **Open in Obsidian** opens `obsidian://open?vault=<vault>&file=<path>`. Set the vault name under *Obsidian settings* (default `Gitarre`).
-- If you also set the vault's folder, the server creates a missing note itself, from the vault's `Templates/Piece.md` with `app_id` filled in. Without it, 1Chord uses `obsidian://new` and Obsidian creates the note.
+- A missing note is created by the server, from the vault's `Templates/Piece.md` with `app_id` filled in. The server finds the vault by its name in Obsidian's own vault list (`~/.config/obsidian/obsidian.json` on Linux), so the browser never chooses a folder: open the vault in Obsidian once and it works. Without the server, 1Chord uses `obsidian://new` and Obsidian creates the note.
 
 ## Languages
 
@@ -129,7 +129,7 @@ npm test
 | `server/assistant.js`, `server/conversation.js` | Assistant API, tool loop, rate limiting |
 | `server/prompt.js`, `server/tools.js` | System prompt and the music tools |
 | `server/providers/` | Pluggable LLM providers |
-| `server/obsidian.js` | `POST /api/obsidian/note`: creates a missing piece note (folder, `media/`, note from the vault's `Templates/Piece.md`) in a local vault |
+| `server/obsidian.js` | `POST /api/obsidian/note`: creates a missing piece note (folder, `media/`, note from the vault's `Templates/Piece.md`) in a vault Obsidian knows by name |
 | `server/i18n.js` | English text for the model: tool results and the prompt stay English in every app language |
 | `scripts/i18n.mjs` | Translation tooling: `check`, `todo`, `stamp` |
 
