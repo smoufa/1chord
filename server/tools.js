@@ -2,10 +2,11 @@
 // numbers in answers are exact instead of guessed by the model.
 
 import {
-  CHORD_TYPES, INTERVALS, PROGRESSION_STYLES, SCALE_DEGREES, chordNotes, getType, mod, parseNote, progressionChords, spell,
+  CHORD_TYPES, INTERVALS, PROGRESSION_STYLES, SCALE_DEGREES, chordNotes, getType, mod, parseNote, progressionChords, spell, typeBlurb, typeName,
 } from '../js/theory.js';
 import { INSTRUMENTS, describeVoicing, fingerNumbers, findVoicings, voiceLead } from '../js/voicings.js';
 import { chordName, parseChord, supportedSuffixes } from '../js/chords.js';
+import { en } from './i18n.js';
 
 const fmtFrets = (v) => v.frets.map((f) => (f === null ? 'x' : f)).join('-');
 
@@ -32,9 +33,17 @@ function voicingData(inst, v) {
   return {
     frets: fmtFrets(v),
     fingers: fingerNumbers(v.frets).map((f) => (f === null ? 'x' : f)).join('-'),
-    where: describeVoicing(inst, v),
+    where: describeVoicing(inst, v, en),
     tones: v.tones.map((t) => t ?? 'x').join(' '),
   };
+}
+
+/**
+ * Voicing for a chord diagram in the assistant panel. The browser writes the label in the user's
+ * language from position/bass; `label` (English) is kept for answers saved before that.
+ */
+function uiVoicing(inst, v) {
+  return { frets: v.frets, position: v.position, bass: v.bass, label: describeVoicing(inst, v, en) };
 }
 
 const FINGER_NAMES = ['open', 'index', 'middle', 'ring', 'pinky'];
@@ -96,10 +105,10 @@ export const TOOLS = {
       return {
         result: {
           chord: chordName(c.root, c.type),
-          name: c.type.name,
+          name: typeName(en, c.type),
           notes: chordNotes(c.root, c.type).map((n) => `${n.name} (${n.label})`),
           optional: c.type.omit || [],
-          sound: c.type.blurb,
+          sound: typeBlurb(en, c.type),
           plainChord: chordName(c.root, plain),
         },
       };
@@ -125,7 +134,7 @@ export const TOOLS = {
       const name = chordName(c.root, c.type);
       return {
         result: { chord: name, instrument: inst.id, voicings: vs.map((v) => voicingData(inst, v)) },
-        ui: { kind: 'voicings', instrument: inst.id, chords: vs.map((v) => ({ chord: name, frets: v.frets, label: describeVoicing(inst, v) })) },
+        ui: { kind: 'voicings', instrument: inst.id, chords: vs.map((v) => ({ chord: name, ...uiVoicing(inst, v) })) },
       };
     },
   },
@@ -197,7 +206,7 @@ export const TOOLS = {
         ui: {
           kind: 'progression',
           instrument: inst.id,
-          chords: list.filter((c) => c.voicing).map((c) => ({ chord: c.chord, roman: c.roman, frets: c.voicing.frets, label: describeVoicing(inst, c.voicing) })),
+          chords: list.filter((c) => c.voicing).map((c) => ({ chord: c.chord, roman: c.roman, ...uiVoicing(inst, c.voicing) })),
         },
       };
     },
@@ -242,6 +251,6 @@ export function chordFacts(symbol, instrumentId = 'guitar') {
   const notes = chordNotes(c.root, type).map((n) => `${n.name} (${n.label})`).join(', ');
   const shapes = findVoicings(inst, c.root, type)
     .slice(0, 3)
-    .map((v) => `${fmtFrets(v)} [${describeVoicing(inst, v)}; fingers ${fingerNumbers(v.frets).map((f) => (f === null ? 'x' : f)).join('-')}]`);
-  return `${chordName(c.root, type)} (${type.name}): notes ${notes}. Common ${inst.id} shapes: ${shapes.join('; ')}.`;
+    .map((v) => `${fmtFrets(v)} [${describeVoicing(inst, v, en)}; fingers ${fingerNumbers(v.frets).map((f) => (f === null ? 'x' : f)).join('-')}]`);
+  return `${chordName(c.root, type)} (${typeName(en, type)}): notes ${notes}. Common ${inst.id} shapes: ${shapes.join('; ')}.`;
 }

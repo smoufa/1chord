@@ -50,51 +50,43 @@ export function spell(root, interval) {
  * tones: intervals in the chord. omit: tones a voicing may leave out.
  * color: the tones that make the "enhancement" (highlighted on the fretboard).
  * pair: the equivalent type in the other family (to keep the choice when switching major/minor).
+ * Names and descriptions are in locales/<lang>.json (chordType.<quality>.<id>.name / .blurb): see typeName().
  */
 export const CHORD_TYPES = {
   major: [
-    { id: 'maj', suffix: '', name: 'Major', tones: ['R', '3', '5'], color: [], pair: 'm',
-      blurb: 'The plain triad: bright, stable, home. Every enhancement below starts from here.' },
-    { id: 'add9', suffix: 'add9', name: 'Add 9', tones: ['R', '3', '5', '9'], omit: ['5'], color: ['9'], pair: 'madd9',
-      blurb: 'Adds the 9th (the 2nd, an octave up). Same chord with extra shimmer. A pop and worship favourite.' },
-    { id: 'sus2', suffix: 'sus2', name: 'Sus 2', tones: ['R', '2', '5'], color: ['2'], pair: 'sus2',
-      blurb: 'Swaps the 3rd for the 2nd: open and airy, neither happy nor sad.' },
-    { id: 'sus4', suffix: 'sus4', name: 'Sus 4', tones: ['R', '4', '5'], color: ['4'], pair: 'sus4',
-      blurb: 'Swaps the 3rd for the 4th: tension that wants to fall back to the plain chord. Try sus4 → major.' },
-    { id: '6', suffix: '6', name: 'Six', tones: ['R', '3', '5', '6'], omit: ['5'], color: ['6'], pair: 'm6',
-      blurb: 'Adds the 6th: sweet and vintage, a little jazzy. Lovely as a final chord.' },
-    { id: 'maj7', suffix: 'maj7', name: 'Major 7', tones: ['R', '3', '5', '7'], omit: ['5'], color: ['7'], pair: 'm7',
-      blurb: 'Adds the major 7th, a half step below the root: dreamy, lush, bittersweet.' },
-    { id: '69', suffix: '6/9', name: 'Six-Nine', tones: ['R', '3', '5', '6', '9'], omit: ['5'], color: ['6', '9'], pair: 'm6',
-      blurb: 'Both the 6th and the 9th: wide open and warm. The classic bossa nova ending.' },
-    { id: 'maj9', suffix: 'maj9', name: 'Major 9', tones: ['R', '3', '5', '7', '9'], omit: ['5'], color: ['7', '9'], pair: 'm9',
-      blurb: 'Major 7th plus the 9th: the lushest major sound. Neo-soul in one chord.' },
-    { id: 'maj7#11', suffix: 'maj7♯11', name: 'Lydian', tones: ['R', '3', '5', '7', '#11'], omit: ['5'], color: ['#11'], pair: 'm11',
-      blurb: 'Major 7th with a raised 11th: floating, cinematic, slightly mysterious.' },
-    { id: '7', suffix: '7', name: 'Dominant 7', tones: ['R', '3', '5', 'b7'], omit: ['5'], color: ['b7'], pair: 'm7',
-      blurb: 'Adds the flat 7th: bluesy, restless, and pulls strongly to the chord a fifth below.' },
-    { id: '9', suffix: '9', name: 'Dominant 9', tones: ['R', '3', '5', 'b7', '9'], omit: ['5'], color: ['b7', '9'], pair: 'm9',
-      blurb: 'A dominant 7th with the 9th on top: funky and soulful.' },
+    { id: 'maj', suffix: '', tones: ['R', '3', '5'], color: [], pair: 'm' },
+    { id: 'add9', suffix: 'add9', tones: ['R', '3', '5', '9'], omit: ['5'], color: ['9'], pair: 'madd9' },
+    { id: 'sus2', suffix: 'sus2', tones: ['R', '2', '5'], color: ['2'], pair: 'sus2' },
+    { id: 'sus4', suffix: 'sus4', tones: ['R', '4', '5'], color: ['4'], pair: 'sus4' },
+    { id: '6', suffix: '6', tones: ['R', '3', '5', '6'], omit: ['5'], color: ['6'], pair: 'm6' },
+    { id: 'maj7', suffix: 'maj7', tones: ['R', '3', '5', '7'], omit: ['5'], color: ['7'], pair: 'm7' },
+    { id: '69', suffix: '6/9', tones: ['R', '3', '5', '6', '9'], omit: ['5'], color: ['6', '9'], pair: 'm6' },
+    { id: 'maj9', suffix: 'maj9', tones: ['R', '3', '5', '7', '9'], omit: ['5'], color: ['7', '9'], pair: 'm9' },
+    { id: 'maj7#11', suffix: 'maj7♯11', tones: ['R', '3', '5', '7', '#11'], omit: ['5'], color: ['#11'], pair: 'm11' },
+    { id: '7', suffix: '7', tones: ['R', '3', '5', 'b7'], omit: ['5'], color: ['b7'], pair: 'm7' },
+    { id: '9', suffix: '9', tones: ['R', '3', '5', 'b7', '9'], omit: ['5'], color: ['b7', '9'], pair: 'm9' },
   ],
   minor: [
-    { id: 'm', suffix: 'm', name: 'Minor', tones: ['R', 'b3', '5'], color: [], pair: 'maj',
-      blurb: 'The plain minor triad: dark, tender, serious. Every enhancement below starts from here.' },
-    { id: 'madd9', suffix: 'm(add9)', name: 'Minor add 9', tones: ['R', 'b3', '5', '9'], omit: ['5'], color: ['9'], pair: 'add9',
-      blurb: 'The 9th rubs against the minor 3rd, a half step apart. Haunting and cinematic.' },
-    { id: 'm7', suffix: 'm7', name: 'Minor 7', tones: ['R', 'b3', '5', 'b7'], omit: ['5'], color: ['b7'], pair: 'maj7',
-      blurb: 'Adds the flat 7th: softens the minor chord into something mellow and relaxed.' },
-    { id: 'm9', suffix: 'm9', name: 'Minor 9', tones: ['R', 'b3', '5', 'b7', '9'], omit: ['5'], color: ['b7', '9'], pair: 'maj9',
-      blurb: 'Minor 7th plus the 9th: smooth, moody, R&B. One of the most beautiful chords there is.' },
-    { id: 'm11', suffix: 'm11', name: 'Minor 11', tones: ['R', 'b3', '5', 'b7', '9', '11'], omit: ['5', '9'], color: ['11'], pair: 'maj7#11',
-      blurb: 'Stacks the 11th on a minor 7th: open, modal, spacious. Think Dorian grooves.' },
-    { id: 'm6', suffix: 'm6', name: 'Minor 6', tones: ['R', 'b3', '5', '6'], omit: ['5'], color: ['6'], pair: '6',
-      blurb: 'Minor with a major 6th: dark and elegant, a gypsy jazz and film noir sound.' },
-    { id: 'sus2', suffix: 'sus2', name: 'Sus 2', tones: ['R', '2', '5'], color: ['2'], pair: 'sus2',
-      blurb: 'Drops the minor 3rd for the 2nd: the sadness lifts into something open and ambiguous.' },
-    { id: 'sus4', suffix: 'sus4', name: 'Sus 4', tones: ['R', '4', '5'], color: ['4'], pair: 'sus4',
-      blurb: 'Drops the 3rd for the 4th: suspended tension. Try sus4 → minor for a sighing resolution.' },
+    { id: 'm', suffix: 'm', tones: ['R', 'b3', '5'], color: [], pair: 'maj' },
+    { id: 'madd9', suffix: 'm(add9)', tones: ['R', 'b3', '5', '9'], omit: ['5'], color: ['9'], pair: 'add9' },
+    { id: 'm7', suffix: 'm7', tones: ['R', 'b3', '5', 'b7'], omit: ['5'], color: ['b7'], pair: 'maj7' },
+    { id: 'm9', suffix: 'm9', tones: ['R', 'b3', '5', 'b7', '9'], omit: ['5'], color: ['b7', '9'], pair: 'maj9' },
+    { id: 'm11', suffix: 'm11', tones: ['R', 'b3', '5', 'b7', '9', '11'], omit: ['5', '9'], color: ['11'], pair: 'maj7#11' },
+    { id: 'm6', suffix: 'm6', tones: ['R', 'b3', '5', '6'], omit: ['5'], color: ['6'], pair: '6' },
+    { id: 'sus2', suffix: 'sus2', tones: ['R', '2', '5'], color: ['2'], pair: 'sus2' },
+    { id: 'sus4', suffix: 'sus4', tones: ['R', '4', '5'], color: ['4'], pair: 'sus4' },
   ],
 };
+
+// Each type knows its family, so its translation keys can be built from the type alone.
+for (const quality of ['major', 'minor']) for (const t of CHORD_TYPES[quality]) t.quality = quality;
+
+// Display text for the engine's data. `tr` is a translator from js/i18n.js (t in the browser,
+// English on the server); the keys live in locales/<lang>.json.
+export const typeName = (tr, type) => tr(`chordType.${type.quality}.${type.id}.name`);
+export const typeBlurb = (tr, type) => tr(`chordType.${type.quality}.${type.id}.blurb`);
+export const progressionName = (tr, p) => tr(`progression.${p.id}.name`);
+export const styleName = (tr, s) => tr(`progressionStyle.${s.id}.name`);
 
 export function getType(quality, id) {
   return CHORD_TYPES[quality].find((t) => t.id === id);
@@ -146,28 +138,28 @@ export const SCALE_DEGREES = { major: MAJOR_KEY.map((d) => d.roman), minor: MINO
 
 export const PROGRESSIONS = {
   major: [
-    { id: 'pop', name: 'Pop anthem', romans: ['I', 'V', 'vi', 'IV'] },
-    { id: '50s', name: "’50s doo-wop", romans: ['I', 'vi', 'IV', 'V'] },
-    { id: 'ii-V-I', name: 'Jazz ii–V–I', romans: ['ii', 'V', 'I', 'I'] },
-    { id: 'sad', name: 'Sensitive', romans: ['vi', 'IV', 'I', 'V'] },
-    { id: 'folk', name: 'Folk / campfire', romans: ['I', 'IV', 'I', 'V'] },
-    { id: 'soul', name: 'Neo-soul drift', romans: ['IV', 'iii', 'ii', 'I'] },
+    { id: 'pop', romans: ['I', 'V', 'vi', 'IV'] },
+    { id: '50s', romans: ['I', 'vi', 'IV', 'V'] },
+    { id: 'ii-V-I', romans: ['ii', 'V', 'I', 'I'] },
+    { id: 'sad', romans: ['vi', 'IV', 'I', 'V'] },
+    { id: 'folk', romans: ['I', 'IV', 'I', 'V'] },
+    { id: 'soul', romans: ['IV', 'iii', 'ii', 'I'] },
   ],
   minor: [
-    { id: 'epic', name: 'Epic minor', romans: ['i', '♭VI', '♭III', '♭VII'] },
-    { id: 'andalusian', name: 'Andalusian cadence', romans: ['i', '♭VII', '♭VI', 'V'] },
-    { id: 'aeolian', name: 'Aeolian loop', romans: ['i', '♭VII', '♭VI', '♭VII'] },
-    { id: 'minor-blues', name: 'Minor turnaround', romans: ['i', 'iv', 'v', 'i'] },
-    { id: 'dorian', name: 'Moody drift', romans: ['i', 'iv', '♭VII', '♭III'] },
+    { id: 'epic', romans: ['i', '♭VI', '♭III', '♭VII'] },
+    { id: 'andalusian', romans: ['i', '♭VII', '♭VI', 'V'] },
+    { id: 'aeolian', romans: ['i', '♭VII', '♭VI', '♭VII'] },
+    { id: 'minor-blues', romans: ['i', 'iv', 'v', 'i'] },
+    { id: 'dorian', romans: ['i', 'iv', '♭VII', '♭III'] },
   ],
 };
 
 // How each style decorates a chord, by its quality and function.
 export const PROGRESSION_STYLES = [
-  { id: 'plain', name: 'Plain', pick: (q) => (q === 'major' ? 'maj' : 'm') },
-  { id: 'sweet', name: 'Sweet (add9 / m7)', pick: (q, roman) => (q === 'major' ? (roman === 'V' ? 'sus4' : 'add9') : 'm7') },
-  { id: 'jazzy', name: 'Jazzy (7ths & 9ths)', pick: (q, roman) => (q === 'major' ? (roman === 'V' ? '9' : 'maj7') : 'm9') },
-  { id: 'dreamy', name: 'Dreamy (maj9 / m11)', pick: (q, roman) => (q === 'major' ? (roman === 'V' ? '7' : roman === 'IV' || roman === '♭VI' ? 'maj7#11' : 'maj9') : 'm11') },
+  { id: 'plain', pick: (q) => (q === 'major' ? 'maj' : 'm') },
+  { id: 'sweet', pick: (q, roman) => (q === 'major' ? (roman === 'V' ? 'sus4' : 'add9') : 'm7') },
+  { id: 'jazzy', pick: (q, roman) => (q === 'major' ? (roman === 'V' ? '9' : 'maj7') : 'm9') },
+  { id: 'dreamy', pick: (q, roman) => (q === 'major' ? (roman === 'V' ? '7' : roman === 'IV' || roman === '♭VI' ? 'maj7#11' : 'maj9') : 'm11') },
 ];
 
 /** Resolve a progression into concrete chords in the given key. */

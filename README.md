@@ -1,6 +1,6 @@
 # 1Chord
 
-A personal practice tool for guitar and ukulele. Pick a chord on the circle of fifths and see richer versions of it (add9, maj7, sus2, m9…) on the fretboard. You can hear each one, save the voicings you like, try them in common progressions, and ask a built-in assistant about theory and playing.
+A personal practice tool for guitar and ukulele. Pick a chord on the circle of fifths and see richer versions of it (add9, maj7, sus2, m9…) on the fretboard. You can hear each one, save the voicings you like, try them in common progressions, and ask a built-in assistant about theory and playing. In English (en-GB) and German (de-DE).
 
 ## Run it
 
@@ -69,6 +69,34 @@ npm run start:1password
 
 If a provider rejects tool calling, the assistant switches to prompt-only mode automatically. The API key stays on the server and is never sent to the browser. Conversation history is stored in your browser only.
 
+## Languages
+
+The app starts in the browser's language when it has it, otherwise in British English. **EN | DE** at the top right switches the language, and the choice is remembered in the browser. `?lang=de-DE` in the URL forces a language for one visit. The assistant answers in the app's language unless you write to it in another one.
+
+### Translations
+
+All visible text lives in `locales/`, as ICU MessageFormat:
+
+```json
+"explore.compare": "Compare with {chord}",
+"@explore.compare": "Button that plays the plain chord, then the enhanced one. {chord} is a chord symbol like C or Am",
+"voicing.position": "{fret, selectordinal, =0 {Open position} one {#st fret} two {#nd fret} few {#rd fret} other {#th fret}}"
+```
+
+- `locales/en-GB.json` is the source. `"@key"` entries are notes for translators, and `"@area"` notes cover a whole area.
+- `locales/de-DE.json` is the German translation. `i18n/de-DE.md` is its style guide and glossary.
+- `i18n/lock.json` records which English text each translation was made from, so changed English shows up as *stale*.
+
+To change or add text, edit `en-GB.json` and use the key in code (`t('area.name')`, or `data-i18n="area.name"` in HTML). Then run `/translate` in Claude Code. It runs these steps, which you can also run yourself:
+
+```bash
+npm run i18n:check                          # what is missing, stale or broken (also part of npm test)
+npm run i18n:todo -- --locale de-DE         # the work to do, as JSON with the English and the notes
+npm run i18n:stamp -- --locale de-DE        # after translating: record it (and sort the file)
+```
+
+To add a language, add it to `locales/index.json` and run `/translate fr-FR`.
+
 ## Tests
 
 ```bash
@@ -79,7 +107,7 @@ npm test
 
 | File | What it does |
 | --- | --- |
-| `js/theory.js` | Note spelling, chord types (with the short descriptions), the circle, keys and progressions |
+| `js/theory.js` | Note spelling, chord types, the circle, keys and progressions (ids only: names and descriptions are in `locales/`) |
 | `js/voicings.js` | Searches the fretboard for voicings, checks that a hand can play them (finger order, stretch, barre placement, no crossed fingers) and ranks them by ease and sound. Upper-string voicings may be inversions; on the low E/A strings the bass is always the root. Also does voice leading for progressions |
 | `js/chords.js` | Parses chord symbols (`F#add9`, `Bbm7`, `CM7`, German `H7`…) into the app's chord types |
 | `js/fretboard.js` | SVG neck diagram and compact chord boxes |
@@ -87,12 +115,15 @@ npm test
 | `js/audio.js` | Plucked-string synth: Karplus–Strong strings with two polarizations, pick-position filtering, body resonance and a small room; humanized strums |
 | `js/assistant.js`, `js/markdown.js` | Assistant panel and a safe Markdown renderer for answers |
 | `js/app.js` | UI state, views and keyboard shortcuts. Settings and favorites are saved in `localStorage` |
-| `server/index.js`, `server/static.js` | Local server: the app (only `index.html`, `css/`, `js/` are served, never cached) and the API |
+| `js/i18n.js`, `js/locale.js` | ICU MessageFormat subset and translators (shared with the server and tooling); picking and loading the language in the browser |
+| `server/index.js`, `server/static.js` | Local server: the app (only `index.html`, `css/`, `js/`, `locales/` are served, never cached) and the API |
 | `server/assistant.js`, `server/conversation.js` | Assistant API, tool loop, rate limiting |
 | `server/prompt.js`, `server/tools.js` | System prompt and the music tools |
 | `server/providers/` | Pluggable LLM providers |
+| `server/i18n.js` | English text for the model: tool results and the prompt stay English in every app language |
+| `scripts/i18n.mjs` | Translation tooling: `check`, `todo`, `stamp` |
 
-To add a chord type, add an entry to `CHORD_TYPES` in `js/theory.js`. Voicings for it are generated automatically.
+To add a chord type, add an entry to `CHORD_TYPES` in `js/theory.js` and its name and description to `locales/en-GB.json` (`chordType.<quality>.<id>.name` / `.blurb`), then run `/translate`. Voicings for it are generated automatically.
 
 ## Keyboard
 

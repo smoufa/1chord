@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en">
+<!-- Visible text comes from locales/<lang>.json via data-i18n* attributes (see js/locale.js). -->
+<html lang="en-GB" class="i18n-loading">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -12,17 +13,18 @@
 <body>
   <div class="page">
     <header class="masthead">
+      <div class="lang-switch" id="lang-switch" role="group" data-i18n-aria-label="app.language"></div>
       <div class="inst-switch">
-        <button type="button" class="inst-label" data-inst="guitar">Guitar</button>
-        <button id="switch-inst" type="button" role="switch" aria-checked="false" aria-label="Ukulele" title="Switch instrument (U)"><span class="knob"></span></button>
-        <button type="button" class="inst-label" data-inst="ukulele">Ukulele</button>
+        <button type="button" class="inst-label" data-inst="guitar" data-i18n="instrument.guitar"></button>
+        <button id="switch-inst" type="button" role="switch" aria-checked="false" data-i18n-aria-label="instrument.ukulele" data-i18n-title="instrument.switch"><span class="knob"></span></button>
+        <button type="button" class="inst-label" data-inst="ukulele" data-i18n="instrument.ukulele"></button>
       </div>
       <h1>1Chord</h1>
-      <p class="tagline">Pick a chord and learn new ways to make it sound more beautiful</p>
+      <p class="tagline" data-i18n="app.tagline"></p>
       <nav class="tabs" role="tablist">
-        <button role="tab" data-view="explore" type="button">Explore</button>
-        <button role="tab" data-view="progressions" type="button">Progressions</button>
-        <button role="tab" data-view="favorites" type="button">Favorites <span id="fav-count" class="count"></span></button>
+        <button role="tab" data-view="explore" type="button" data-i18n="nav.explore"></button>
+        <button role="tab" data-view="progressions" type="button" data-i18n="nav.progressions"></button>
+        <button role="tab" data-view="favorites" type="button"><span data-i18n="nav.favorites"></span> <span id="fav-count" class="count"></span></button>
       </nav>
     </header>
 
@@ -42,39 +44,39 @@
                 <div class="symbol" id="symbol"></div>
               </div>
               <div class="head-actions">
-                <button id="ask-chord" class="ask-btn" type="button" title="Ask the assistant about this chord (H)">✦ Ask</button>
-                <button id="star" class="star" type="button" title="Save this voicing (F)" aria-pressed="false">☆</button>
+                <button id="ask-chord" class="ask-btn" type="button" data-i18n-title="explore.ask.title">✦ <span data-i18n="explore.ask"></span></button>
+                <button id="star" class="star" type="button" data-i18n-title="explore.save.title" aria-pressed="false">☆</button>
               </div>
             </div>
             <svg id="neck" class="neck"></svg>
             <div class="board-foot">
               <div class="voicing-nav">
-                <button id="prev-voicing" type="button" title="Previous voicing (,)" aria-label="Previous voicing">‹</button>
-                <button id="next-voicing" type="button" title="Next voicing (.)" aria-label="Next voicing">›</button>
+                <button id="prev-voicing" type="button" data-i18n-title="explore.prevVoicing.title" data-i18n-aria-label="explore.prevVoicing">‹</button>
+                <button id="next-voicing" type="button" data-i18n-title="explore.nextVoicing.title" data-i18n-aria-label="explore.nextVoicing">›</button>
                 <span id="voicing-label"></span>
               </div>
-              <div class="toggle" id="label-toggle" role="group" aria-label="Dot labels">
-                <button type="button" data-labels="intervals">Intervals</button>
-                <button type="button" data-labels="notes">Notes</button>
+              <div class="toggle" id="label-toggle" role="group" data-i18n-aria-label="explore.dotLabels">
+                <button type="button" data-labels="intervals" data-i18n="explore.dotLabels.intervals"></button>
+                <button type="button" data-labels="notes" data-i18n="explore.dotLabels.notes"></button>
               </div>
             </div>
           </div>
 
           <div class="actions">
-            <button id="play-strum" class="primary" type="button">▶ Strum <kbd>Space</kbd></button>
-            <button id="play-arp" type="button">Arpeggio <kbd>A</kbd></button>
+            <button id="play-strum" class="primary" type="button">▶ <span data-i18n="explore.strum"></span> <kbd data-i18n="key.space"></kbd></button>
+            <button id="play-arp" type="button"><span data-i18n="explore.arpeggio"></span> <kbd>A</kbd></button>
             <button id="play-compare" type="button"></button>
           </div>
 
-          <div class="chips" id="chips" role="listbox" aria-label="Enhancements"></div>
+          <div class="chips" id="chips" role="listbox" data-i18n-aria-label="explore.enhancements"></div>
 
           <div class="info">
             <p id="blurb" class="blurb"></p>
             <ul id="notes" class="notes"></ul>
             <div class="legend">
-              <span><i class="sw root"></i>Root</span>
-              <span><i class="sw color"></i>Enhancement</span>
-              <span><i class="sw tone"></i>Chord tone</span>
+              <span><i class="sw root"></i><span data-i18n="legend.root"></span></span>
+              <span><i class="sw color"></i><span data-i18n="legend.enhancement"></span></span>
+              <span><i class="sw tone"></i><span data-i18n="legend.chordTone"></span></span>
             </div>
           </div>
         </div>
@@ -83,18 +85,18 @@
         <div id="view-progressions" class="view" hidden>
           <div class="prog-head">
             <h2 id="prog-key"></h2>
-            <p class="muted-text">Pick a key on the circle. Voicings are chosen to stay close together on the neck.</p>
+            <p class="muted-text" data-i18n="progressions.intro"></p>
           </div>
           <div class="prog-controls">
-            <label>Progression <select id="prog-select"></select></label>
-            <label>Style <select id="style-select"></select></label>
-            <label>Rhythm <select id="rhythm-select"></select></label>
-            <label>Tempo <input id="tempo" type="range" min="50" max="140" step="2" /> <span id="tempo-val"></span></label>
+            <label><span data-i18n="progressions.progression"></span> <select id="prog-select"></select></label>
+            <label><span data-i18n="progressions.style"></span> <select id="style-select"></select></label>
+            <label><span data-i18n="progressions.rhythm"></span> <select id="rhythm-select"></select></label>
+            <label><span data-i18n="progressions.tempo"></span> <input id="tempo" type="range" min="50" max="140" step="2" /> <span id="tempo-val"></span></label>
           </div>
           <div class="actions">
-            <button id="prog-play" class="primary" type="button">▶ Play</button>
-            <label class="check"><input id="prog-loop" type="checkbox" /> Loop</label>
-            <button id="ask-prog" class="ask-btn" type="button" title="Ask the assistant about this progression (H)">✦ Ask about it</button>
+            <button id="prog-play" class="primary" type="button"></button>
+            <label class="check"><input id="prog-loop" type="checkbox" /> <span data-i18n="progressions.loop"></span></label>
+            <button id="ask-prog" class="ask-btn" type="button" data-i18n-title="progressions.ask.title">✦ <span data-i18n="progressions.ask"></span></button>
           </div>
           <div id="prog-chords" class="prog-chords"></div>
         </div>
@@ -102,8 +104,8 @@
         <!-- Favorites -->
         <div id="view-favorites" class="view" hidden>
           <div class="prog-head">
-            <h2>Your saved voicings</h2>
-            <p class="muted-text">Tap ☆ in Explore to keep a voicing here. Saved in this browser.</p>
+            <h2 data-i18n="favorites.title"></h2>
+            <p class="muted-text" data-i18n="favorites.intro"></p>
           </div>
           <div id="fav-list" class="fav-list"></div>
         </div>

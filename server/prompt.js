@@ -2,6 +2,7 @@
 
 import { supportedSuffixes } from '../js/chords.js';
 import { chordFacts, voicingDetail } from './tools.js';
+import { languageName } from './i18n.js';
 
 const VIEWS = { explore: 'Explore (one chord on the fretboard)', progressions: 'Progressions', favorites: 'Favorites (saved voicings)' };
 
@@ -34,6 +35,10 @@ export function describeContext(ctx) {
   if (!ctx || typeof ctx !== 'object') return 'The app did not send any context.';
   const inst = ctx.instrument === 'ukulele' ? 'ukulele' : 'guitar';
   const lines = ['What the user is looking at in the app right now:', `- Instrument: ${inst}`];
+  const language = languageName(ctx.locale);
+  if (language) {
+    lines.push(`- App language: ${language}. Answer in ${language} unless the user writes in another language. Chord symbols stay as they are (Cmaj7, F#m9).`);
+  }
   if (VIEWS[ctx.view]) lines.push(`- View: ${VIEWS[ctx.view]}`);
   if (typeof ctx.chord === 'string') {
     let line = `- Selected chord: ${ctx.chord} (${str(ctx.chordName) || 'chord'})`;

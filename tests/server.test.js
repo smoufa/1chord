@@ -7,11 +7,12 @@ import { resolvePublicPath } from '../server/static.js';
 
 const root = '/app';
 
-test('only index.html, css/ and js/ are public', () => {
+test('only index.html, css/, js/ and locales/ are public', () => {
   assert.equal(resolvePublicPath(root, '/'), join(root, 'index.html'));
   assert.equal(resolvePublicPath(root, '/js/app.js?x=1'), join(root, 'js/app.js'));
   assert.equal(resolvePublicPath(root, '/css/style.css'), join(root, 'css/style.css'));
-  for (const bad of ['/.env', '/server/index.js', '/package.json', '/js/../.env', '/js/%2e%2e/.env', '/.git/config', '/js/.hidden', '/tests/engine.test.js', '/%E0%A4%A']) {
+  assert.equal(resolvePublicPath(root, '/locales/de-DE.json'), join(root, 'locales/de-DE.json'));
+  for (const bad of ['/.env', '/server/index.js', '/package.json', '/js/../.env', '/js/%2e%2e/.env', '/.git/config', '/js/.hidden', '/tests/engine.test.js', '/i18n/lock.json', '/scripts/i18n.mjs', '/%E0%A4%A']) {
     assert.equal(resolvePublicPath(root, bad), null, bad);
   }
 });
