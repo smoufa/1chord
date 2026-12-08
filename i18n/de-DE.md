@@ -30,6 +30,10 @@ German pop and jazz musicians mix German terms with English chord jargon. Use Ge
 | circle of fifths | Quintenzirkel | |
 | favourites | Favoriten | |
 | bpm | BPM | |
+| piece | Stück (pl. Stücke) | anything the user learns: songs, classical works, études; not „Song“ |
+| composer or artist | Komponist oder Interpret | |
+| note (Obsidian) | Notiz | |
+| vault (Obsidian) | Vault | Obsidian’s term, as in „Vault-Ordner“ |
 
 ## Stays as in English
 

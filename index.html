@@ -25,6 +25,7 @@
         <button role="tab" data-view="explore" type="button" data-i18n="nav.explore"></button>
         <button role="tab" data-view="progressions" type="button" data-i18n="nav.progressions"></button>
         <button role="tab" data-view="favorites" type="button"><span data-i18n="nav.favorites"></span> <span id="fav-count" class="count"></span></button>
+        <button role="tab" data-view="pieces" type="button"><span data-i18n="nav.pieces"></span> <span id="piece-count" class="count"></span></button>
       </nav>
     </header>
 
@@ -108,6 +109,27 @@
             <p class="muted-text" data-i18n="favorites.intro"></p>
           </div>
           <div id="fav-list" class="fav-list"></div>
+        </div>
+
+        <!-- Pieces: songs, classical works… each with a note in Obsidian -->
+        <div id="view-pieces" class="view" hidden>
+          <div class="prog-head">
+            <h2 data-i18n="pieces.title"></h2>
+            <p class="muted-text" data-i18n="pieces.intro"></p>
+          </div>
+          <form id="piece-form" class="piece-form">
+            <input id="piece-composer" type="text" autocomplete="off" data-i18n-placeholder="pieces.composer" data-i18n-aria-label="pieces.composer" />
+            <input id="piece-title" type="text" autocomplete="off" required data-i18n-placeholder="pieces.titleField" data-i18n-aria-label="pieces.titleField" />
+            <button class="primary" type="submit" data-i18n="pieces.add"></button>
+          </form>
+          <p id="piece-status" class="piece-status" role="status"></p>
+          <ul id="piece-list" class="piece-list"></ul>
+          <details class="obsidian-settings">
+            <summary data-i18n="pieces.settings"></summary>
+            <label><span data-i18n="pieces.vaultName"></span> <input id="vault-name" type="text" autocomplete="off" /></label>
+            <label><span data-i18n="pieces.vaultPath"></span> <input id="vault-path" type="text" autocomplete="off" spellcheck="false" /></label>
+            <p class="muted-text" data-i18n="pieces.vaultPath.hint"></p>
+          </details>
         </div>
       </section>
     </main>
