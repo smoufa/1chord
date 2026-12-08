@@ -1,0 +1,7 @@
+{
+  "default": "en-GB",
+  "locales": {
+    "en-GB": { "name": "English", "short": "EN" },
+    "de-DE": { "name": "Deutsch", "short": "DE" }
+  }
+}

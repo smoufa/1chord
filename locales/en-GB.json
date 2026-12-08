@@ -1,0 +1,51 @@
+{
+  "app.tagline": "Pick a chord and learn new ways to make it sound more beautiful",
+  "app.language": "Language",
+  "@app.language": "Accessible name of the language switcher (EN | DE)",
+
+  "instrument.guitar": "Guitar",
+  "instrument.ukulele": "Ukulele",
+  "instrument.switch": "Switch instrument (U)",
+  "@instrument.switch": "Tooltip. U is the keyboard shortcut: keep it.",
+
+  "nav.explore": "Explore",
+  "nav.progressions": "Progressions",
+  "nav.favorites": "Favourites",
+
+  "key.space": "Space",
+  "@key.space": "Name of the space bar key, shown as a keyboard hint",
+
+  "explore.ask": "Ask",
+  "@explore.ask": "Short button that opens the AI assistant about the selected chord",
+  "explore.ask.title": "Ask the assistant about this chord (H)",
+  "explore.save.title": "Save this voicing (F)",
+  "@explore.save.title": "A voicing is one particular way to finger a chord on the instrument",
+  "explore.prevVoicing": "Previous voicing",
+  "explore.prevVoicing.title": "Previous voicing (,)",
+  "explore.nextVoicing": "Next voicing",
+  "explore.nextVoicing.title": "Next voicing (.)",
+  "explore.dotLabels": "Dot labels",
+  "@explore.dotLabels": "Accessible name of the toggle choosing what is written in the fretboard dots",
+  "explore.dotLabels.intervals": "Intervals",
+  "explore.dotLabels.notes": "Notes",
+  "explore.strum": "Strum",
+  "explore.arpeggio": "Arpeggio",
+  "explore.enhancements": "Enhancements",
+  "@explore.enhancements": "The richer versions of the selected chord (add9, maj7, sus2…)",
+
+  "legend.root": "Root",
+  "legend.enhancement": "Enhancement",
+  "legend.chordTone": "Chord tone",
+
+  "progressions.intro": "Pick a key on the circle. Voicings are chosen to stay close together on the neck.",
+  "progressions.progression": "Progression",
+  "progressions.style": "Style",
+  "progressions.rhythm": "Rhythm",
+  "progressions.tempo": "Tempo",
+  "progressions.loop": "Loop",
+  "progressions.ask": "Ask about it",
+  "progressions.ask.title": "Ask the assistant about this progression (H)",
+
+  "favorites.title": "Your saved voicings",
+  "favorites.intro": "Tap ☆ in Explore to keep a voicing here. Saved in this browser."
+}

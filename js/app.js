@@ -8,8 +8,35 @@ import { createCircle, circleIndex } from './circle.js';
 import { audioNow, playChord, stopAll } from './audio.js';
 import { chordName, parseChord } from './chords.js';
 import { createAssistant } from './assistant.js';
+import { LOCALES, currentLocale, initLocale, setLocale, t, tEn } from './locale.js';
 
 const $ = (id) => document.getElementById(id);
+
+// Messages must be loaded before anything renders text.
+try {
+  await initLocale();
+} catch (err) {
+  console.error('[i18n] could not load translations', err);
+}
+document.documentElement.classList.remove('i18n-loading');
+renderLanguageSwitch();
+
+/** EN | DE buttons in the masthead, one per entry in locales/index.json. */
+function renderLanguageSwitch() {
+  const box = $('lang-switch');
+  box.replaceChildren(
+    ...Object.entries(LOCALES).map(([tag, l]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.lang = tag;
+      b.textContent = l.short;
+      b.title = l.name;
+      b.setAttribute('aria-pressed', String(tag === currentLocale()));
+      b.addEventListener('click', () => tag !== currentLocale() && setLocale(tag));
+      return b;
+    }),
+  );
+}
 const SETTINGS_KEY = 'chord-enhancer:settings';
 const FAVORITES_KEY = 'chord-enhancer:favorites';
 

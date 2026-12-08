@@ -40,7 +40,6 @@ export async function initLocale() {
 
   document.documentElement.lang = locale;
   applyTranslations(document);
-  document.documentElement.classList.remove('i18n-loading');
   return locale;
 }
 
