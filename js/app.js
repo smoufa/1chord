@@ -6,6 +6,7 @@ import { INSTRUMENTS, centroid, describeVoicing, findVoicings, positionLabel, vo
 import { renderBox, renderNeck } from './fretboard.js';
 import { createCircle, circleIndex } from './circle.js';
 import { audioNow, playChord, stopAll } from './audio.js';
+import { DARK_QUERY, applyTheme, resolveTheme } from './theme.js';
 
 const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = 'chord-enhancer:settings';
@@ -26,6 +27,7 @@ const state = {
   rhythm: 'folk',
   tempo: 80,
   loop: true,
+  theme: null, // 'light' | 'dark'; null follows the system setting
   ...load(SETTINGS_KEY, {}),
 };
 let favorites = load(FAVORITES_KEY, []);
@@ -38,8 +40,8 @@ function load(key, fallback) {
   }
 }
 function saveSettings() {
-  const { inst, root, quality, typeId, vi, labels, view, progId, styleId, rhythm, tempo, loop } = state;
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify({ inst, root, quality, typeId, vi, labels, view, progId, styleId, rhythm, tempo, loop }));
+  const { inst, root, quality, typeId, vi, labels, view, progId, styleId, rhythm, tempo, loop, theme } = state;
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify({ inst, root, quality, typeId, vi, labels, view, progId, styleId, rhythm, tempo, loop, theme }));
 }
 function saveFavorites() {
   localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
@@ -82,6 +84,9 @@ function circleRoot(root, quality) {
 
 const narrow = window.matchMedia('(max-width: 600px)');
 narrow.addEventListener('change', () => render());
+const systemDark = window.matchMedia(DARK_QUERY);
+systemDark.addEventListener('change', () => render());
+const theme = () => resolveTheme(state.theme, systemDark.matches);
 
 // ---------------------------------------------------------------- circle
 
@@ -104,6 +109,8 @@ function pickChord(root, quality) {
 
 function render() {
   const I = inst();
+  applyTheme(theme());
+  $('switch-theme').setAttribute('aria-checked', theme() === 'dark');
   $('switch-inst').setAttribute('aria-checked', state.inst === 'ukulele');
   for (const b of document.querySelectorAll('.inst-label')) b.classList.toggle('active', b.dataset.inst === state.inst);
   document.title = `1Chord · ${I.name}`;
@@ -421,6 +428,12 @@ function stopProgression(silence = true) {
 
 // ---------------------------------------------------------------- events
 
+$('switch-theme').addEventListener('click', switchTheme);
+function switchTheme() {
+  state.theme = theme() === 'dark' ? 'light' : 'dark';
+  render();
+}
+
 $('switch-inst').addEventListener('click', switchInstrument);
 for (const b of document.querySelectorAll('.inst-label')) {
   b.addEventListener('click', () => state.inst !== b.dataset.inst && switchInstrument());
@@ -507,6 +520,8 @@ document.addEventListener('keydown', (e) => {
     pickChord(CIRCLE[Math.max(idx, 0)][q], q);
   } else if (k === 'u' || k === 'U') {
     switchInstrument();
+  } else if (k === 'd' || k === 'D') {
+    switchTheme();
   } else if (state.view === 'explore') {
     if (k === ' ' && !target.closest('button')) {
       e.preventDefault();
