@@ -1,6 +1,6 @@
 // Browser side of translations: picks the language, loads its messages and fills the page.
 //
-//   import { t } from './locale.js';     t('explore.strum')  ·  t('fav.count', { count: 3 })
+//   import { t } from './locale.js';     t('explore.strum')  ·  t('progressions.bpm', { tempo: 90 })
 //
 // HTML elements are translated with attributes (filled by applyTranslations):
 //   data-i18n="key"              → textContent

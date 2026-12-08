@@ -156,15 +156,15 @@ function render() {
   renderHint(
     $('wheel-hint'),
     keyMode
-      ? [[[], 'hint.pickKey'], [['←', '→'], 'hint.moveAround']]
+      ? [[[], t('hint.pickKey')], [['←', '→'], t('hint.moveAround')]]
       : [
-        [['←', '→'], 'hint.aroundCircle'],
-        [['↑', '↓'], 'hint.majorMinor'],
-        [['1', '–', '9'], 'hint.enhancements'],
-        [[',', '.'], 'hint.voicings'],
-        [['F'], 'hint.save'],
-        [['U'], 'hint.instrument'],
-        [['H'], 'hint.assistant'],
+        [['←', '→'], t('hint.aroundCircle')],
+        [['↑', '↓'], t('hint.majorMinor')],
+        [['1', '–', '9'], t('hint.enhancements')],
+        [[',', '.'], t('hint.voicings')],
+        [['F'], t('hint.save')],
+        [['U'], t('hint.instrument')],
+        [['H'], t('hint.assistant')],
       ],
   );
 
@@ -175,13 +175,13 @@ function render() {
   assistant?.refresh();
 }
 
-/** Keyboard hint line: [[keys, messageKey], …] → "<kbd>←</kbd><kbd>→</kbd> around the circle · …". */
+/** Keyboard hint line: [[keys, text], …] → "<kbd>←</kbd><kbd>→</kbd> around the circle · …". */
 function renderHint(el, items) {
   el.replaceChildren();
-  items.forEach(([keys, key], i) => {
+  items.forEach(([keys, text], i) => {
     if (i) el.append(' · ');
     for (const k of keys) el.append(k === '–' ? k : Object.assign(document.createElement('kbd'), { textContent: k }));
-    el.append((keys.length ? ' ' : '') + t(key));
+    el.append((keys.length ? ' ' : '') + text);
   });
 }
 
