@@ -14,7 +14,7 @@ export const en = createTranslator(DEFAULT_LOCALE, messages, {
 export function languageName(tag) {
   if (typeof tag !== 'string' || !/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(tag)) return null;
   try {
-    return new Intl.DisplayNames(['en'], { type: 'language' }).of(tag.split('-')[0]) || null;
+    return new Intl.DisplayNames(['en'], { type: 'language', fallback: 'none' }).of(tag.split('-')[0]) || null;
   } catch {
     return null;
   }
