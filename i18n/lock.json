@@ -312,21 +312,13 @@
       "en": "Vault name",
       "hash": "c4988b666f71"
     },
-    "pieces.vaultPath": {
-      "en": "Vault folder",
-      "hash": "002364207d13"
+    "pieces.vaultName.hint": {
+      "en": "The vault’s name as Obsidian shows it. 1Chord creates a missing note in that vault, with a media folder next to it, then opens it.",
+      "hash": "efcc14bb69b3"
     },
-    "pieces.vaultPath.hint": {
-      "en": "Optional: the vault’s folder on this computer, e.g. /home/you/Documents/obsidian/Gitarre. With it, 1Chord creates a missing note itself, with a media folder next to it. Without it, Obsidian creates the note.",
-      "hash": "1276af2f2f56"
-    },
-    "pieces.error.notAVault": {
-      "en": "{path} is not an Obsidian vault (it has no .obsidian folder). Check the vault folder under Obsidian settings.",
-      "hash": "673a0f5c7754"
-    },
-    "pieces.error.vaultPath": {
-      "en": "{path} is not a full folder path. Use one like /home/you/Documents/obsidian/Gitarre or ~/Documents/obsidian/Gitarre.",
-      "hash": "3db05a62b034"
+    "pieces.error.noVault": {
+      "en": "Obsidian has no vault called “{vault}” on this computer. Open its folder in Obsidian once (“Open folder as vault”), or check the vault name under Obsidian settings.",
+      "hash": "17e2f16ef00e"
     },
     "pieces.error.create": {
       "en": "Couldn’t create the note in the vault. Check the vault folder under Obsidian settings.",

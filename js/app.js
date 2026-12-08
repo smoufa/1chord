@@ -62,7 +62,6 @@ const state = {
   tempo: 80,
   loop: true,
   vaultName: DEFAULT_VAULT_NAME,
-  vaultPath: '',
   ...load(SETTINGS_KEY, {}),
 };
 let favorites = load(FAVORITES_KEY, []);
@@ -77,8 +76,8 @@ function load(key, fallback) {
   }
 }
 function saveSettings() {
-  const { inst, root, quality, typeId, vi, labels, view, progId, styleId, rhythm, tempo, loop, vaultName, vaultPath } = state;
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify({ inst, root, quality, typeId, vi, labels, view, progId, styleId, rhythm, tempo, loop, vaultName, vaultPath }));
+  const { inst, root, quality, typeId, vi, labels, view, progId, styleId, rhythm, tempo, loop, vaultName } = state;
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify({ inst, root, quality, typeId, vi, labels, view, progId, styleId, rhythm, tempo, loop, vaultName }));
 }
 function saveFavorites() {
   localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
@@ -367,7 +366,6 @@ function renderFavorites() {
 
 function renderPieces() {
   $('vault-name').value = state.vaultName;
-  $('vault-path').value = state.vaultPath;
   const list = $('piece-list');
   list.replaceChildren();
   if (!pieces.length) {
@@ -417,38 +415,33 @@ function renderPieces() {
 }
 
 /**
- * Open a piece's note in Obsidian. With the vault folder set, the server creates a missing note first;
- * otherwise (or if the server can't be reached) obsidian://new lets Obsidian create it from the template.
+ * Open a piece's note in Obsidian. The server creates a missing note first, in the vault that Obsidian itself
+ * knows by this name. Without the server, obsidian://new lets Obsidian create the note from the template.
  */
 async function openInObsidian(p) {
   $('piece-status').textContent = '';
   const vault = state.vaultName || DEFAULT_VAULT_NAME;
-  if (state.vaultPath) {
-    try {
-      const res = await fetch('/api/obsidian/note', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ vaultPath: state.vaultPath, notePath: p.notePath, composer: p.composer, title: p.title, id: p.id }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) {
-        Object.assign(p, { notePath: data.notePath, noteCreated: true });
-        savePieces();
-        location.href = obsidianOpenUri(vault, p.notePath);
-        return;
-      }
-      // 404: a server without this API. Anything else is a problem with the settings or the vault: say so.
-      if (res.status !== 404) {
-        const path = state.vaultPath;
-        $('piece-status').textContent =
-          data.error === 'not-a-vault' ? t('pieces.error.notAVault', { path })
-            : data.error === 'vault-path-not-absolute' ? t('pieces.error.vaultPath', { path })
-              : t('pieces.error.create');
-        return;
-      }
-    } catch {
-      // Server not reachable: fall through to obsidian://new.
+  try {
+    const res = await fetch('/api/obsidian/note', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ vault, notePath: p.notePath, composer: p.composer, title: p.title, id: p.id }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      Object.assign(p, { notePath: data.notePath, noteCreated: true });
+      savePieces();
+      location.href = obsidianOpenUri(vault, p.notePath);
+      return;
     }
+    // 404: a server without this API, so let Obsidian create the note. Anything else: say what's wrong.
+    if (res.status !== 404) {
+      $('piece-status').textContent =
+        data.error === 'vault-not-found' ? t('pieces.error.noVault', { vault }) : t('pieces.error.create');
+      return;
+    }
+  } catch {
+    // Server not reachable: fall through to obsidian://new.
   }
   if (p.noteCreated) {
     location.href = obsidianOpenUri(vault, p.notePath);
@@ -474,10 +467,6 @@ $('piece-form').addEventListener('submit', (e) => {
 });
 $('vault-name').addEventListener('change', (e) => {
   state.vaultName = e.target.value.trim() || DEFAULT_VAULT_NAME;
-  render();
-});
-$('vault-path').addEventListener('change', (e) => {
-  state.vaultPath = e.target.value.trim();
   render();
 });
 
